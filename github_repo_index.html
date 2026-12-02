@@ -1,0 +1,2925 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinguaAtlas — World Countries & Language Explorer</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter, Plus Jakarta Sans, Noto Sans Arabic, Noto Sans SC, Noto Sans Devanagari -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Arabic', 'Noto Sans SC', 'Noto Sans Devanagari', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Noto Sans Arabic', 'Noto Sans SC', 'Noto Sans Devanagari', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      font-family: 'Inter', 'Noto Sans Arabic', 'Noto Sans SC', 'Noto Sans Devanagari', sans-serif;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Flashcard 3D flip effect */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.18); opacity: 0; }
+      100% { transform: scale(1.18); opacity: 0; }
+    }
+    .speaking-pulse::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      border: 2px solid #0ea5e9;
+      animation: pulse-ring 1.2s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sky-500 selection:text-white">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:h-16 flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="resetToHome()">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-sky-500 via-indigo-500 to-emerald-500 flex items-center justify-center text-white shadow-md shrink-0">
+          <i class="fa-solid fa-earth-americas text-lg sm:text-xl"></i>
+        </div>
+        <div>
+          <h1 class="font-display font-extrabold text-base sm:text-xl tracking-tight text-slate-900 leading-none">
+            LinguaAtlas
+          </h1>
+          <p id="headerSubtitle" class="text-[11px] font-medium text-slate-500 hidden sm:block">World Countries & Language Explorer</p>
+        </div>
+      </div>
+
+      <!-- Center Quick Search (Desktop) -->
+      <div class="hidden lg:flex flex-1 max-w-sm relative">
+        <i class="fa-solid fa-magnifying-glass absolute start-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+        <input
+          type="text"
+          id="globalSearchInput"
+          placeholder="Search country, capital, or language..."
+          class="w-full ps-10 pe-4 py-2 bg-slate-100/90 hover:bg-slate-100 focus:bg-white border border-transparent focus:border-sky-400 rounded-2xl text-sm outline-none transition-all"
+        />
+      </div>
+
+      <!-- Right Controls: App Language Selector, Download for Chrome, XP, Random -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 flex-wrap">
+        <!-- App Interface Language Dropdown -->
+        <div class="relative flex items-center bg-slate-100 hover:bg-slate-200/70 border border-slate-200 rounded-2xl px-2.5 py-1.5 transition-colors">
+          <i class="fa-solid fa-globe text-sky-600 text-xs sm:text-sm me-1.5"></i>
+          <select
+            id="appLanguageSelect"
+            onchange="changeAppLanguage(this.value)"
+            aria-label="Choose App Language"
+            class="bg-transparent text-xs sm:text-sm font-bold text-slate-800 outline-none cursor-pointer pe-1"
+          >
+            <option value="en">English</option>
+            <option value="ar">العربية (Arabic)</option>
+            <option value="fr">Français</option>
+            <option value="es">Español</option>
+            <option value="de">Deutsch</option>
+            <option value="pt">Português</option>
+            <option value="hi">हिन्दी (Hindi)</option>
+            <option value="zh">中文 (Chinese)</option>
+          </select>
+        </div>
+
+        <!-- Download Standalone Website for Google Chrome -->
+        <button
+          onclick="downloadStandaloneSite()"
+          id="downloadChromeBtn"
+          title="Download standalone index.html to open directly in Google Chrome"
+          class="flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 active:scale-95 text-emerald-800 border border-emerald-200 font-bold text-xs px-3 py-2 rounded-2xl transition-all"
+        >
+          <i class="fa-brands fa-chrome text-emerald-600 text-sm"></i>
+          <span id="downloadChromeLabel" class="hidden md:inline">Save for Chrome</span>
+        </button>
+
+        <!-- XP & Level Pill -->
+        <div id="xpBadgeContainer" onclick="openBadgesModal()" class="cursor-pointer flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100 border border-amber-200/80 px-2.5 sm:px-3 py-1.5 rounded-2xl transition-colors">
+          <i class="fa-solid fa-star text-amber-500 text-xs sm:text-sm"></i>
+          <span id="headerXpText" class="text-xs sm:text-sm font-bold text-amber-900">0 XP</span>
+          <span id="headerBadgeCount" class="hidden sm:inline-flex items-center justify-center bg-amber-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
+        </div>
+
+        <!-- Random Country Button -->
+        <button
+          onclick="pickRandomCountry()"
+          class="flex items-center gap-1.5 bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 active:scale-95 text-white font-semibold text-xs sm:text-sm px-3 sm:px-4 py-2 rounded-2xl shadow-sm transition-all"
+        >
+          <i class="fa-solid fa-shuffle"></i>
+          <span id="randomBtnLabel" class="hidden sm:inline">Random</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
+
+    <!-- Mobile/Tablet Search & Continent Filter Bar -->
+    <section class="mb-6 space-y-3">
+      <div class="lg:hidden relative">
+        <i class="fa-solid fa-magnifying-glass absolute start-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+        <input
+          type="text"
+          id="mobileSearchInput"
+          placeholder="Search country, capital, or language..."
+          class="w-full ps-10 pe-4 py-2.5 bg-white border border-slate-200 focus:border-sky-400 rounded-2xl text-sm outline-none shadow-sm"
+        />
+      </div>
+
+      <!-- Continent Filter Pills -->
+      <div class="flex items-center justify-between gap-4 flex-wrap">
+        <div id="continentFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <!-- Populated dynamically -->
+        </div>
+        <div id="showingCountWrapper" class="text-xs font-medium text-slate-500 ms-auto">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Split Layout: Country Grid on Left/Start / Rich Explorer Profile on Right/End -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Sidebar: Country Cards Directory (4 cols on desktop) -->
+      <aside class="lg:col-span-4 space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <h2 id="destinationsHeading" class="font-display font-bold text-sm uppercase tracking-wider text-slate-500">Destinations</h2>
+          <span id="tapToExploreLabel" class="text-xs text-slate-400">Tap to explore</span>
+        </div>
+
+        <div id="countryListContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3 max-h-[420px] lg:max-h-[calc(100vh-210px)] overflow-y-auto pe-1">
+          <!-- Country Cards injected here -->
+        </div>
+      </aside>
+
+      <!-- Main Column: Detailed Country & Language Explorer View (8 cols on desktop) -->
+      <section id="countryDetailSection" class="lg:col-span-8 space-y-6">
+        <!-- Rich Country Profile Card injected here -->
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Toast Notification Banner -->
+  <div id="toastBanner" class="fixed bottom-5 end-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-medium border border-slate-700">
+      <i id="toastIcon" class="fa-solid fa-circle-info text-sky-400"></i>
+      <span id="toastMessage">Notification</span>
+    </div>
+  </div>
+
+  <!-- Explorer Achievements & Badges Modal -->
+  <div id="badgesModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center">
+            <i class="fa-solid fa-trophy text-lg"></i>
+          </div>
+          <div>
+            <h3 id="modalTitle" class="font-display font-bold text-lg text-slate-900">Explorer Passport</h3>
+            <p id="modalSubtitle" class="text-xs text-slate-500">Your global language & travel progress</p>
+          </div>
+        </div>
+        <button onclick="closeBadgesModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="bg-gradient-to-r from-amber-500 to-orange-500 rounded-2xl p-4 text-white mb-5 flex items-center justify-between">
+        <div>
+          <p id="modalTotalXpLabel" class="text-xs uppercase tracking-wider font-semibold opacity-90">Total Experience</p>
+          <p id="modalXpTotal" class="font-display font-extrabold text-3xl">0 XP</p>
+        </div>
+        <div class="text-end">
+          <p id="modalExploredLabel" class="text-xs opacity-90">Countries Explored</p>
+          <p id="modalCountriesCount" class="font-display font-bold text-xl">1 / 20</p>
+        </div>
+      </div>
+
+      <h4 id="modalBadgesHeading" class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Earned Badges</h4>
+      <div id="badgesGrid" class="grid grid-cols-2 gap-3 max-h-60 overflow-y-auto">
+        <!-- Badges populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. FULL UI LOCALIZATION DICTIONARY (8 LANGUAGES + RTL SUPPORT)
+     * =========================================================================
+     */
+    const UI_STRINGS = {
+      en: {
+        dir: "ltr",
+        subtitle: "World Countries & Language Explorer",
+        searchPlaceholder: "Search country, capital, or language...",
+        saveChrome: "Save for Chrome",
+        randomBtn: "Random Country",
+        destinations: "Destinations",
+        tapToExplore: "Tap to explore",
+        showingCount: (n) => `Showing ${n} destinations`,
+        continents: {
+          "All": "All",
+          "Africa": "Africa",
+          "Asia": "Asia",
+          "Europe": "Europe",
+          "North America": "North America",
+          "South America": "South America",
+          "Oceania": "Oceania"
+        },
+        tabs: {
+          overview: "Places & Culture",
+          language: "Learn the Language",
+          practice: "Flashcards & Quiz",
+          aiTranslator: "AI Local Translator"
+        },
+        facts: {
+          capital: "Capital City",
+          population: "Population",
+          currency: "Currency",
+          language: "Official Language"
+        },
+        overview: {
+          landmarksTitle: "Famous Landmarks & Places to Visit",
+          cultureTitle: "Cultural Etiquette & Highlights",
+          ctaTitle: (lang) => `Ready to speak ${lang}?`,
+          ctaDesc: "Listen to native pronunciations and master 8 essential travel phrases.",
+          ctaBtn: "Start Learning"
+        },
+        languageTab: {
+          badge: "Official Language",
+          script: "Script",
+          hearGreeting: "Hear Greeting",
+          phrasesTitle: "Essential Travel Phrases",
+          listenHint: "Tap speaker icon to listen",
+          markLearned: "Mark Learned",
+          learnedBadge: "Learned"
+        },
+        practiceTab: {
+          flashcardsTitle: "Interactive Phrase Flashcards",
+          cardOf: (cur, tot) => `Card ${cur} of ${tot}`,
+          promptBadge: "Meaning in Your Language",
+          tapReveal: (lang) => `Tap card to reveal ${lang}`,
+          prev: "Previous",
+          flip: "Flip Card",
+          next: "Next",
+          quizTitle: (country) => `${country} Culture & Language Quiz`,
+          quizDesc: "Complete the 3-question challenge to earn +30 XP!",
+          score: (s, t) => `Score: ${s}/${t}`,
+          quizComplete: "Quiz Complete!",
+          quizResult: (s, t, c) => `You scored ${s} out of ${t} on ${c}.`,
+          playAgain: "Play Again",
+          questionOf: (c, t) => `Question ${c} of ${t}`,
+          nextQuestion: "Next Question",
+          finishQuiz: "Finish Quiz"
+        },
+        aiTab: {
+          title: "Ask a Local: Custom Phrase Translator",
+          desc: (lang) => `Type any phrase in your language below to translate it into natural ${lang} with phonetic pronunciation and cultural tips!`,
+          placeholder: "e.g., 'Can you recommend a great local dish?' or 'How much does this cost?'",
+          translateBtn: "Translate & Tips",
+          translating: "Translating...",
+          tryAsking: "Try asking:",
+          samples: [
+            "Where can I find the best local food?",
+            "How much does this cost?",
+            "Nice to meet you!",
+            "Could you take a photo for us?"
+          ],
+          localTranslation: "Local Translation",
+          culturalTip: "Local Cultural Tip"
+        },
+        modal: {
+          title: "Explorer Passport",
+          subtitle: "Your global language & travel progress",
+          totalXp: "Total Experience",
+          explored: "Countries Explored",
+          badges: "Earned Badges"
+        },
+        phrasesStandard: [
+          "Hello / Greeting",
+          "Thank you",
+          "Please",
+          "How are you?",
+          "Goodbye",
+          "Yes / No",
+          "Where is...?",
+          "Delicious!"
+        ],
+        toasts: {
+          chromeDownloaded: "Downloaded LinguaAtlas.html! Open it anytime in Google Chrome.",
+          langSwitched: "Interface language updated to English",
+          noSpeech: "Speech audio is not supported in this browser."
+        }
+      },
+
+      ar: {
+        dir: "rtl",
+        subtitle: "مستكشف دول العالم وتعلم اللغات",
+        searchPlaceholder: "ابحث عن دولة، عاصمة، أو لغة...",
+        saveChrome: "حفظ لمتصفح كروم",
+        randomBtn: "دولة عشوائية",
+        destinations: "الوجهات العالمية",
+        tapToExplore: "اضغط للاستكشاف",
+        showingCount: (n) => `عرض ${n} وجهة`,
+        continents: {
+          "All": "الكل",
+          "Africa": "أفريقيا",
+          "Asia": "آسيا",
+          "Europe": "أوروبا",
+          "North America": "أمريكا الشمالية",
+          "South America": "أمريكا الجنوبية",
+          "Oceania": "أوقيانوسيا"
+        },
+        tabs: {
+          overview: "الأماكن والثقافة",
+          language: "تعلم اللغة",
+          practice: "بطاقات واختبار",
+          aiTranslator: "مترجم الذكاء الاصطناعي"
+        },
+        facts: {
+          capital: "العاصمة",
+          population: "عدد السكان",
+          currency: "العملة",
+          language: "اللغة الرسمية"
+        },
+        overview: {
+          landmarksTitle: "أشهر المعالم والأماكن السياحية",
+          cultureTitle: "آداب وثقافة المجتمع المحلي",
+          ctaTitle: (lang) => `هل أنت مستعد للتحدث بـ ${lang}؟`,
+          ctaDesc: "استمع إلى النطق الصحيح وتعلم 8 عبارات أساسية للسفر.",
+          ctaBtn: "ابدأ التعلم"
+        },
+        languageTab: {
+          badge: "اللغة الرسمية",
+          script: "نظام الكتابة",
+          hearGreeting: "استمع للتحية",
+          phrasesTitle: "عبارات السفر الأساسية",
+          listenHint: "اضغط على أيقونة الصوت للاستماع",
+          markLearned: "تم التعلم",
+          learnedBadge: "متقن"
+        },
+        practiceTab: {
+          flashcardsTitle: "البطاقات التعليمية التفاعلية",
+          cardOf: (cur, tot) => `بطاقة ${cur} من ${tot}`,
+          promptBadge: "المعنى بلغتك",
+          tapReveal: (lang) => `اضغط لقلب البطاقة وإظهار ${lang}`,
+          prev: "السابق",
+          flip: "اقلب البطاقة",
+          next: "التالي",
+          quizTitle: (country) => `اختبار ثقافة ولغة ${country}`,
+          quizDesc: "أكمل التحدي المكون من 3 أسئلة واربح +30 نقطة خبرة!",
+          score: (s, t) => `النتيجة: ${s}/${t}`,
+          quizComplete: "اكتمل الاختبار!",
+          quizResult: (s, t, c) => `لقد حصلت على ${s} من ${t} في اختبار ${c}.`,
+          playAgain: "العب مرة أخرى",
+          questionOf: (c, t) => `السؤال ${c} من ${t}`,
+          nextQuestion: "السؤال التالي",
+          finishQuiz: "إنهاء الاختبار"
+        },
+        aiTab: {
+          title: "اسأل السكان المحليين: مترجم العبارات الذكي",
+          desc: (lang) => `اكتب أي عبارة بلغتك أدناه لترجمتها إلى ${lang} الطبيعية مع طريقة النطق ونصائح ثقافية!`,
+          placeholder: "مثال: 'هل يمكنك ترشيح طبق محلي لذيذ؟' أو 'كم يكلف هذا؟'",
+          translateBtn: "ترجم مع نصائح",
+          translating: "جاري الترجمة...",
+          tryAsking: "جرب أن تسأل:",
+          samples: [
+            "أين يمكنني العثور على أفضل طعام محلي؟",
+            "كم يبلغ سعر هذا؟",
+            "تشرفت بمعرفتك!",
+            "هل يمكنك التقاط صورة لنا؟"
+          ],
+          localTranslation: "الترجمة المحلية",
+          culturalTip: "نصيحة ثقافية محلية"
+        },
+        modal: {
+          title: "جواز سفر المستكشف",
+          subtitle: "تقدمك العالمي في اللغات والسفر",
+          totalXp: "إجمالي نقاط الخبرة",
+          explored: "الدول المستكشفة",
+          badges: "الأوسمة المكتسبة"
+        },
+        phrasesStandard: [
+          "مرحباً / التحية",
+          "شكراً لك",
+          "من فضلك",
+          "كيف حالك؟",
+          "مع السلامة / وداعاً",
+          "نعم / لا",
+          "أين يوجد...؟",
+          "لذيذ جداً!"
+        ],
+        toasts: {
+          chromeDownloaded: "تم تنزيل ملف LinguaAtlas.html! افتحه في أي وقت عبر متصفح Google Chrome.",
+          langSwitched: "تم تغيير لغة التطبيق إلى العربية",
+          noSpeech: "النطق الصوتي غير مدعوم في هذا المتصفح."
+        }
+      },
+
+      fr: {
+        dir: "ltr",
+        subtitle: "Explorateur de Pays et de Langues",
+        searchPlaceholder: "Rechercher un pays, une capitale ou une langue...",
+        saveChrome: "Enregistrer pour Chrome",
+        randomBtn: "Pays Aléatoire",
+        destinations: "Destinations",
+        tapToExplore: "Appuyez pour explorer",
+        showingCount: (n) => `${n} destinations affichées`,
+        continents: {
+          "All": "Tous",
+          "Africa": "Afrique",
+          "Asia": "Asie",
+          "Europe": "Europe",
+          "North America": "Amérique du Nord",
+          "South America": "Amérique du Sud",
+          "Oceania": "Océanie"
+        },
+        tabs: {
+          overview: "Lieux & Culture",
+          language: "Apprendre la Langue",
+          practice: "Cartes & Quiz",
+          aiTranslator: "Traducteur IA Local"
+        },
+        facts: {
+          capital: "Capitale",
+          population: "Population",
+          currency: "Devise",
+          language: "Langue Officielle"
+        },
+        overview: {
+          landmarksTitle: "Monuments Célèbres et Lieux à Visiter",
+          cultureTitle: "Étiquette Culturelle & Points Forts",
+          ctaTitle: (lang) => `Prêt à parler ${lang} ?`,
+          ctaDesc: "Écoutez la prononciation native et apprenez 8 phrases essentielles.",
+          ctaBtn: "Commencer"
+        },
+        languageTab: {
+          badge: "Langue Officielle",
+          script: "Écriture",
+          hearGreeting: "Écouter le Salut",
+          phrasesTitle: "Phrases Essentielles de Voyage",
+          listenHint: "Cliquez sur le haut-parleur pour écouter",
+          markLearned: "Appris",
+          learnedBadge: "Maîtrisé"
+        },
+        practiceTab: {
+          flashcardsTitle: "Cartes Mémoire Interactives",
+          cardOf: (cur, tot) => `Carte ${cur} sur ${tot}`,
+          promptBadge: "Signification en Français",
+          tapReveal: (lang) => `Touchez pour révéler en ${lang}`,
+          prev: "Précédent",
+          flip: "Retourner",
+          next: "Suivant",
+          quizTitle: (country) => `Quiz Culture & Langue : ${country}`,
+          quizDesc: "Terminez les 3 questions pour gagner +30 XP !",
+          score: (s, t) => `Score : ${s}/${t}`,
+          quizComplete: "Quiz Terminé !",
+          quizResult: (s, t, c) => `Vous avez obtenu ${s} sur ${t} pour ${c}.`,
+          playAgain: "Rejouer",
+          questionOf: (c, t) => `Question ${c} sur ${t}`,
+          nextQuestion: "Question Suivante",
+          finishQuiz: "Terminer le Quiz"
+        },
+        aiTab: {
+          title: "Demandez à un Local : Traducteur IA",
+          desc: (lang) => `Saisissez n'importe quelle phrase en français pour la traduire en ${lang} naturel avec prononciation et conseils culturels !`,
+          placeholder: "ex. : 'Pouvez-vous recommander un plat local ?' ou 'Combien ça coûte ?'",
+          translateBtn: "Traduire & Conseils",
+          translating: "Traduction...",
+          tryAsking: "Essayez :",
+          samples: [
+            "Où trouver la meilleure cuisine locale ?",
+            "Combien cela coûte-t-il ?",
+            "Enchanté de vous rencontrer !",
+            "Pouvez-vous nous prendre en photo ?"
+          ],
+          localTranslation: "Traduction Locale",
+          culturalTip: "Conseil Culturel Local"
+        },
+        modal: {
+          title: "Passeport Explorateur",
+          subtitle: "Votre progression mondiale en langues et voyages",
+          totalXp: "Expérience Totale",
+          explored: "Pays Explorés",
+          badges: "Badges Gagnés"
+        },
+        phrasesStandard: [
+          "Bonjour / Salut",
+          "Merci beaucoup",
+          "S'il vous plaît",
+          "Comment ça va ?",
+          "Au revoir",
+          "Oui / Non",
+          "Où se trouve... ?",
+          "Délicieux !"
+        ],
+        toasts: {
+          chromeDownloaded: "LinguaAtlas.html téléchargé ! Ouvrez-le directement dans Google Chrome.",
+          langSwitched: "Langue de l'application définie sur Français",
+          noSpeech: "La synthèse vocale n'est pas prise en charge sur ce navigateur."
+        }
+      },
+
+      es: {
+        dir: "ltr",
+        subtitle: "Explorador de Países e Idiomas del Mundo",
+        searchPlaceholder: "Buscar país, capital o idioma...",
+        saveChrome: "Guardar para Chrome",
+        randomBtn: "País Aleatorio",
+        destinations: "Destinos",
+        tapToExplore: "Toca para explorar",
+        showingCount: (n) => `Mostrando ${n} destinos`,
+        continents: {
+          "All": "Todos",
+          "Africa": "África",
+          "Asia": "Asia",
+          "Europe": "Europa",
+          "North America": "Norteamérica",
+          "South America": "Sudamérica",
+          "Oceania": "Oceanía"
+        },
+        tabs: {
+          overview: "Lugares y Cultura",
+          language: "Aprender el Idioma",
+          practice: "Tarjetas y Quiz",
+          aiTranslator: "Traductor IA Local"
+        },
+        facts: {
+          capital: "Capital",
+          population: "Población",
+          currency: "Moneda",
+          language: "Idioma Oficial"
+        },
+        overview: {
+          landmarksTitle: "Monumentos Famosos y Lugares para Visitar",
+          cultureTitle: "Etiqueta Cultural y Aspectos Destacados",
+          ctaTitle: (lang) => `¿Listo para hablar ${lang}?`,
+          ctaDesc: "Escucha la pronunciación nativa y aprende 8 frases esenciales.",
+          ctaBtn: "Empezar a Aprender"
+        },
+        languageTab: {
+          badge: "Idioma Oficial",
+          script: "Escritura",
+          hearGreeting: "Escuchar Saludo",
+          phrasesTitle: "Frases Esenciales de Viaje",
+          listenHint: "Toca el altavoz para escuchar",
+          markLearned: "Aprendido",
+          learnedBadge: "Dominado"
+        },
+        practiceTab: {
+          flashcardsTitle: "Tarjetas Interactivas de Frases",
+          cardOf: (cur, tot) => `Tarjeta ${cur} de ${tot}`,
+          promptBadge: "Significado en Español",
+          tapReveal: (lang) => `Toca para ver en ${lang}`,
+          prev: "Anterior",
+          flip: "Voltear",
+          next: "Siguiente",
+          quizTitle: (country) => `Quiz de Cultura e Idioma: ${country}`,
+          quizDesc: "¡Completa el reto de 3 preguntas para ganar +30 XP!",
+          score: (s, t) => `Puntuación: ${s}/${t}`,
+          quizComplete: "¡Quiz Completado!",
+          quizResult: (s, t, c) => `Obtuviste ${s} de ${t} en ${c}.`,
+          playAgain: "Jugar de Nuevo",
+          questionOf: (c, t) => `Pregunta ${c} de ${t}`,
+          nextQuestion: "Siguiente Pregunta",
+          finishQuiz: "Finalizar Quiz"
+        },
+        aiTab: {
+          title: "Pregunta a un Local: Traductor IA",
+          desc: (lang) => `Escribe cualquier frase en español para traducirla al ${lang} natural con pronunciación y consejos culturales.`,
+          placeholder: "ej., '¿Me recomiendas un plato típico?' o '¿Cuánto cuesta esto?'",
+          translateBtn: "Traducir y Consejos",
+          translating: "Traduciendo...",
+          tryAsking: "Prueba preguntar:",
+          samples: [
+            "¿Dónde puedo encontrar la mejor comida local?",
+            "¿Cuánto cuesta esto?",
+            "¡Mucho gusto en conocerte!",
+            "¿Nos puedes tomar una foto?"
+          ],
+          localTranslation: "Traducción Local",
+          culturalTip: "Consejo Cultural Local"
+        },
+        modal: {
+          title: "Pasaporte de Explorador",
+          subtitle: "Tu progreso global de idiomas y viajes",
+          totalXp: "Experiencia Total",
+          explored: "Países Explorados",
+          badges: "Insignias Ganadas"
+        },
+        phrasesStandard: [
+          "Hola / Saludo",
+          "Muchas gracias",
+          "Por favor",
+          "¿Cómo estás?",
+          "Adiós",
+          "Sí / No",
+          "¿Dónde está...?",
+          "¡Delicioso!"
+        ],
+        toasts: {
+          chromeDownloaded: "¡LinguaAtlas.html descargado! Ábrelo directamente en Google Chrome.",
+          langSwitched: "Idioma de la aplicación cambiado a Español",
+          noSpeech: "La síntesis de voz no es compatible con este navegador."
+        }
+      },
+
+      de: {
+        dir: "ltr",
+        subtitle: "Weltländer & Sprachen Entdecker",
+        searchPlaceholder: "Land, Hauptstadt oder Sprache suchen...",
+        saveChrome: "Für Chrome speichern",
+        randomBtn: "Zufälliges Land",
+        destinations: "Reiseziele",
+        tapToExplore: "Tippen zum Entdecken",
+        showingCount: (n) => `${n} Reiseziele angezeigt`,
+        continents: {
+          "All": "Alle",
+          "Africa": "Afrika",
+          "Asia": "Asien",
+          "Europe": "Europa",
+          "North America": "Nordamerika",
+          "South America": "Südamerika",
+          "Oceania": "Ozeanien"
+        },
+        tabs: {
+          overview: "Orte & Kultur",
+          language: "Sprache Lernen",
+          practice: "Lernkarten & Quiz",
+          aiTranslator: "KI-Übersetzer"
+        },
+        facts: {
+          capital: "Hauptstadt",
+          population: "Bevölkerung",
+          currency: "Währung",
+          language: "Amtssprache"
+        },
+        overview: {
+          landmarksTitle: "Berühmte Sehenswürdigkeiten",
+          cultureTitle: "Kulturelle Etikette & Highlights",
+          ctaTitle: (lang) => `Bereit, ${lang} zu sprechen?`,
+          ctaDesc: "Höre dir die Aussprache an und lerne 8 wichtige Reisesätze.",
+          ctaBtn: "Jetzt Lernen"
+        },
+        languageTab: {
+          badge: "Amtssprache",
+          script: "Schrift",
+          hearGreeting: "Begrüßung hören",
+          phrasesTitle: "Wichtige Reisesätze",
+          listenHint: "Klicke auf den Lautsprecher zum Anhören",
+          markLearned: "Gelernt",
+          learnedBadge: "Beherrscht"
+        },
+        practiceTab: {
+          flashcardsTitle: "Interaktive Lernkarten",
+          cardOf: (cur, tot) => `Karte ${cur} von ${tot}`,
+          promptBadge: "Bedeutung auf Deutsch",
+          tapReveal: (lang) => `Tippen für ${lang}`,
+          prev: "Zurück",
+          flip: "Umdrehen",
+          next: "Weiter",
+          quizTitle: (country) => `${country} Kultur- & Sprachquiz`,
+          quizDesc: "Beantworte 3 Fragen und verdiene +30 XP!",
+          score: (s, t) => `Punkte: ${s}/${t}`,
+          quizComplete: "Quiz Abgeschlossen!",
+          quizResult: (s, t, c) => `Du hast ${s} von ${t} Punkten bei ${c} erreicht.`,
+          playAgain: "Nochmal Spielen",
+          questionOf: (c, t) => `Frage ${c} von ${t}`,
+          nextQuestion: "Nächste Frage",
+          finishQuiz: "Quiz Beenden"
+        },
+        aiTab: {
+          title: "Frag einen Einheimischen: KI-Übersetzer",
+          desc: (lang) => `Gib einen Satz auf Deutsch ein, um ihn in natürliches ${lang} mit Lautschrift und Kulturtipps zu übersetzen!`,
+          placeholder: "z.B. 'Können Sie ein lokales Gericht empfehlen?' oder 'Wie viel kostet das?'",
+          translateBtn: "Übersetzen & Tipps",
+          translating: "Übersetze...",
+          tryAsking: "Beispiele:",
+          samples: [
+            "Wo finde ich das beste lokale Essen?",
+            "Wie viel kostet das?",
+            "Schön, Sie kennenzulernen!",
+            "Könnten Sie ein Foto von uns machen?"
+          ],
+          localTranslation: "Lokale Übersetzung",
+          culturalTip: "Lokaler Kulturtipp"
+        },
+        modal: {
+          title: "Entdecker-Reisepass",
+          subtitle: "Dein globaler Sprach- & Reisefortschritt",
+          totalXp: "Gesamterfahrung",
+          explored: "Entdeckte Länder",
+          badges: "Verdiente Abzeichen"
+        },
+        phrasesStandard: [
+          "Hallo / Begrüßung",
+          "Vielen Dank",
+          "Bitte",
+          "Wie geht es Ihnen?",
+          "Auf Wiedersehen",
+          "Ja / Nein",
+          "Wo ist...?",
+          "Köstlich!"
+        ],
+        toasts: {
+          chromeDownloaded: "LinguaAtlas.html heruntergeladen! Öffne die Datei jederzeit in Google Chrome.",
+          langSwitched: "App-Sprache auf Deutsch umgestellt",
+          noSpeech: "Sprachausgabe wird in diesem Browser nicht unterstützt."
+        }
+      },
+
+      pt: {
+        dir: "ltr",
+        subtitle: "Explorador de Países e Idiomas do Mundo",
+        searchPlaceholder: "Pesquisar país, capital ou idioma...",
+        saveChrome: "Salvar para Chrome",
+        randomBtn: "País Aleatório",
+        destinations: "Destinos",
+        tapToExplore: "Toque para explorar",
+        showingCount: (n) => `Mostrando ${n} destinos`,
+        continents: {
+          "All": "Todos",
+          "Africa": "África",
+          "Asia": "Ásia",
+          "Europe": "Europa",
+          "North America": "América do Norte",
+          "South America": "América do Sul",
+          "Oceania": "Oceania"
+        },
+        tabs: {
+          overview: "Lugares e Cultura",
+          language: "Aprender o Idioma",
+          practice: "Cartões e Quiz",
+          aiTranslator: "Tradutor IA Local"
+        },
+        facts: {
+          capital: "Capital",
+          population: "População",
+          currency: "Moeda",
+          language: "Idioma Oficial"
+        },
+        overview: {
+          landmarksTitle: "Monumentos Famosos e Lugares para Visitar",
+          cultureTitle: "Etiqueta Cultural e Destaques",
+          ctaTitle: (lang) => `Pronto para falar ${lang}?`,
+          ctaDesc: "Ouça a pronúncia nativa e domine 8 frases essenciais.",
+          ctaBtn: "Começar a Aprender"
+        },
+        languageTab: {
+          badge: "Idioma Oficial",
+          script: "Escrita",
+          hearGreeting: "Ouvir Saudação",
+          phrasesTitle: "Frases Essenciais de Viagem",
+          listenHint: "Toque no alto-falante para ouvir",
+          markLearned: "Aprendido",
+          learnedBadge: "Dominado"
+        },
+        practiceTab: {
+          flashcardsTitle: "Cartões Interativos de Frases",
+          cardOf: (cur, tot) => `Cartão ${cur} de ${tot}`,
+          promptBadge: "Significado em Português",
+          tapReveal: (lang) => `Toque para revelar em ${lang}`,
+          prev: "Anterior",
+          flip: "Virar",
+          next: "Próximo",
+          quizTitle: (country) => `Quiz de Cultura e Idioma: ${country}`,
+          quizDesc: "Complete o desafio de 3 perguntas para ganhar +30 XP!",
+          score: (s, t) => `Pontuação: ${s}/${t}`,
+          quizComplete: "Quiz Concluído!",
+          quizResult: (s, t, c) => `Você acertou ${s} de ${t} em ${c}.`,
+          playAgain: "Jogar Novamente",
+          questionOf: (c, t) => `Pergunta ${c} de ${t}`,
+          nextQuestion: "Próxima Pergunta",
+          finishQuiz: "Finalizar Quiz"
+        },
+        aiTab: {
+          title: "Pergunte a um Local: Tradutor IA",
+          desc: (lang) => `Digite qualquer frase em português para traduzi-la para ${lang} natural com pronúncia e dicas culturais!`,
+          placeholder: "ex.: 'Pode recomendar um prato típico?' ou 'Quanto custa isso?'",
+          translateBtn: "Traduzir e Dicas",
+          translating: "Traduzindo...",
+          tryAsking: "Experimente perguntar:",
+          samples: [
+            "Onde encontro a melhor comida local?",
+            "Quanto custa isso?",
+            "Prazer em conhecê-lo!",
+            "Pode tirar uma foto nossa?"
+          ],
+          localTranslation: "Tradução Local",
+          culturalTip: "Dica Cultural Local"
+        },
+        modal: {
+          title: "Passaporte do Explorador",
+          subtitle: "Seu progresso global de idiomas e viagens",
+          totalXp: "Experiência Total",
+          explored: "Países Explorados",
+          badges: "Medalhas Conquistadas"
+        },
+        phrasesStandard: [
+          "Olá / Saudação",
+          "Muito obrigado",
+          "Por favor",
+          "Como vai você?",
+          "Adeus / Tchau",
+          "Sim / Não",
+          "Onde fica...?",
+          "Delicioso!"
+        ],
+        toasts: {
+          chromeDownloaded: "LinguaAtlas.html baixado! Abra diretamente no Google Chrome.",
+          langSwitched: "Idioma do aplicativo alterado para Português",
+          noSpeech: "Síntese de voz não suportada neste navegador."
+        }
+      },
+
+      hi: {
+        dir: "ltr",
+        subtitle: "विश्व के देश और भाषा एक्सप्लोरर",
+        searchPlaceholder: "देश, राजधानी या भाषा खोजें...",
+        saveChrome: "Chrome के लिए सहेजें",
+        randomBtn: "कोई भी देश",
+        destinations: "गंतव्य (देश)",
+        tapToExplore: "देखने के लिए टैप करें",
+        showingCount: (n) => `${n} देश दिखाए जा रहे हैं`,
+        continents: {
+          "All": "सभी",
+          "Africa": "अफ़्रीका",
+          "Asia": "एशिया",
+          "Europe": "यूरोप",
+          "North America": "उत्तरी अमेरिका",
+          "South America": "दक्षिण अमेरिका",
+          "Oceania": "ओशिनिया"
+        },
+        tabs: {
+          overview: "स्थान और संस्कृति",
+          language: "भाषा सीखें",
+          practice: "फ़्लैशकार्ड और क्विज़",
+          aiTranslator: "AI स्थानीय अनुवादक"
+        },
+        facts: {
+          capital: "राजधानी",
+          population: "जनसंख्या",
+          currency: "मुद्रा",
+          language: "आधिकारिक भाषा"
+        },
+        overview: {
+          landmarksTitle: "प्रसिद्ध स्थल और घूमने की जगहें",
+          cultureTitle: "सांस्कृतिक शिष्टाचार और मुख्य बातें",
+          ctaTitle: (lang) => `क्या आप ${lang} बोलने के लिए तैयार हैं?`,
+          ctaDesc: "सही उच्चारण सुनें और यात्रा के 8 ज़रूरी वाक्य सीखें।",
+          ctaBtn: "सीखना शुरू करें"
+        },
+        languageTab: {
+          badge: "आधिकारिक भाषा",
+          script: "लिपि",
+          hearGreeting: "अभिवादन सुनें",
+          phrasesTitle: "यात्रा के ज़रूरी वाक्य",
+          listenHint: "सुनने के लिए स्पीकर आइकन दबाएं",
+          markLearned: "सीख लिया",
+          learnedBadge: "सीखा हुआ"
+        },
+        practiceTab: {
+          flashcardsTitle: "इंटरैक्टिव फ़्लैशकार्ड",
+          cardOf: (cur, tot) => `कार्ड ${cur} / ${tot}`,
+          promptBadge: "हिन्दी में अर्थ",
+          tapReveal: (lang) => `${lang} देखने के लिए कार्ड पलटें`,
+          prev: "पिछला",
+          flip: "कार्ड पलटें",
+          next: "अगला",
+          quizTitle: (country) => `${country} संस्कृति और भाषा क्विज़`,
+          quizDesc: "+30 XP पाने के लिए 3 सवालों की चुनौती पूरी करें!",
+          score: (s, t) => `स्कोर: ${s}/${t}`,
+          quizComplete: "क्विज़ पूरा हुआ!",
+          quizResult: (s, t, c) => `आपने ${c} में ${t} में से ${s} अंक प्राप्त किए।`,
+          playAgain: "फिर से खेलें",
+          questionOf: (c, t) => `प्रश्न ${c} / ${t}`,
+          nextQuestion: "अगला प्रश्न",
+          finishQuiz: "क्विज़ समाप्त करें"
+        },
+        aiTab: {
+          title: "स्थानीय व्यक्ति से पूछें: AI अनुवादक",
+          desc: (lang) => `उच्चारण और सांस्कृतिक सुझावों के साथ प्राकृतिक ${lang} में अनुवाद करने के लिए नीचे कोई भी वाक्य लिखें!`,
+          placeholder: "उदाहरण: 'क्या आप कोई अच्छा स्थानीय व्यंजन सुझा सकते हैं?'",
+          translateBtn: "अनुवाद और सुझाव",
+          translating: "अनुवाद हो रहा है...",
+          tryAsking: "यह पूछ कर देखें:",
+          samples: [
+            "सबसे अच्छा स्थानीय भोजन कहाँ मिलेगा?",
+            "इसकी कीमत कितनी है?",
+            "आपसे मिलकर खुशी हुई!",
+            "क्या आप हमारी एक फोटो ले सकते हैं?"
+          ],
+          localTranslation: "स्थानीय अनुवाद",
+          culturalTip: "स्थानीय सांस्कृतिक सुझाव"
+        },
+        modal: {
+          title: "एक्सप्लोरर पासपोर्ट",
+          subtitle: "आपकी वैश्विक भाषा और यात्रा प्रगति",
+          totalXp: "कुल अनुभव (XP)",
+          explored: "देखे गए देश",
+          badges: "अर्जित बैज"
+        },
+        phrasesStandard: [
+          "नमस्ते / अभिवादन",
+          "धन्यवाद",
+          "कृपया",
+          "आप कैसे हैं?",
+          "अलविदा",
+          "हाँ / नहीं",
+          "...कहाँ है?",
+          "बहुत स्वादिष्ट!"
+        ],
+        toasts: {
+          chromeDownloaded: "LinguaAtlas.html डाउनलोड हो गया! इसे कभी भी Google Chrome में खोलें।",
+          langSwitched: "ऐप की भाषा हिन्दी कर दी गई है",
+          noSpeech: "इस ब्राउज़र में स्पीच ऑडियो समर्थित नहीं है।"
+        }
+      },
+
+      zh: {
+        dir: "ltr",
+        subtitle: "世界国家与语言探索者",
+        searchPlaceholder: "搜索国家、首都或语言...",
+        saveChrome: "保存到 Chrome",
+        randomBtn: "随机国家",
+        destinations: "目的地",
+        tapToExplore: "点击探索",
+        showingCount: (n) => `显示 ${n} 个目的地`,
+        continents: {
+          "All": "全部",
+          "Africa": "非洲",
+          "Asia": "亚洲",
+          "Europe": "欧洲",
+          "North America": "北美洲",
+          "South America": "南美洲",
+          "Oceania": "大洋洲"
+        },
+        tabs: {
+          overview: "景点与文化",
+          language: "学习当地语言",
+          practice: "抽认卡与测验",
+          aiTranslator: "AI 当地翻译官"
+        },
+        facts: {
+          capital: "首都",
+          population: "人口",
+          currency: "货币",
+          language: "官方语言"
+        },
+        overview: {
+          landmarksTitle: "著名地标与必游景点",
+          cultureTitle: "文化礼仪与特色亮点",
+          ctaTitle: (lang) => `准备好说${lang}了吗？`,
+          ctaDesc: "聆听地道发音，掌握 8 句必备旅行短语。",
+          ctaBtn: "开始学习"
+        },
+        languageTab: {
+          badge: "官方语言",
+          script: "文字系统",
+          hearGreeting: "听取问候语",
+          phrasesTitle: "必备旅行短语",
+          listenHint: "点击扬声器图标收听发音",
+          markLearned: "标记已学",
+          learnedBadge: "已掌握"
+        },
+        practiceTab: {
+          flashcardsTitle: "互动短语抽认卡",
+          cardOf: (cur, tot) => `第 ${cur} 张，共 ${tot} 张`,
+          promptBadge: "中文释义",
+          tapReveal: (lang) => `点击翻转查看${lang}`,
+          prev: "上一个",
+          flip: "翻转卡片",
+          next: "下一个",
+          quizTitle: (country) => `${country}文化与语言小测验`,
+          quizDesc: "完成 3 道挑战题即可获得 +30 XP！",
+          score: (s, t) => `得分：${s}/${t}`,
+          quizComplete: "测验完成！",
+          quizResult: (s, t, c) => `你在${countryLabel(c)}测验中答对了 ${s} / ${t} 题。`,
+          playAgain: "再玩一次",
+          questionOf: (c, t) => `第 ${c} 题，共 ${t} 题`,
+          nextQuestion: "下一题",
+          finishQuiz: "完成测验"
+        },
+        aiTab: {
+          title: "问问当地人：AI 定制翻译官",
+          desc: (lang) => `输入任何中文短语，AI 当地向导将为您翻译成地道的${lang}，并附带音标和文化贴士！`,
+          placeholder: "例如：'你能推荐一道当地美食吗？' 或 '这个多少钱？'",
+          translateBtn: "翻译与贴士",
+          translating: "正在翻译...",
+          tryAsking: "试试问：",
+          samples: [
+            "哪里可以吃到最地道的当地美食？",
+            "这个多少钱？",
+            "很高兴认识你！",
+            "能帮我们拍张照吗？"
+          ],
+          localTranslation: "当地语言翻译",
+          culturalTip: "当地文化贴士"
+        },
+        modal: {
+          title: "探索者护照",
+          subtitle: "您的全球语言与旅行进度",
+          totalXp: "总经验值",
+          explored: "已探索国家",
+          badges: "获得徽章"
+        },
+        phrasesStandard: [
+          "你好 / 问候",
+          "非常感谢",
+          "请",
+          "你好吗？",
+          "再见",
+          "是 / 不是",
+          "……在哪里？",
+          "太好吃了！"
+        ],
+        toasts: {
+          chromeDownloaded: "已下载 LinguaAtlas.html！可随时在 Google Chrome 浏览器中直接打开。",
+          langSwitched: "应用界面语言已切换为中文",
+          noSpeech: "当前浏览器不支持语音朗读。"
+        }
+      }
+    };
+
+    function countryLabel(c) { return c; }
+
+    /**
+     * =========================================================================
+     * 2. COMPREHENSIVE DATASET OF 20 DIVERSE COUNTRIES & LANGUAGES
+     * =========================================================================
+     */
+    const COUNTRIES_DATA = [
+      {
+        id: "morocco",
+        name: "Morocco",
+        flag: "🇲🇦",
+        continent: "Africa",
+        capital: "Rabat",
+        population: "37.8M",
+        currency: "MAD (Dirham)",
+        themeGradient: "from-red-600 via-rose-600 to-emerald-700",
+        tagline: "Gateway to Africa, famous for vibrant souks, Atlas Mountains, and warm hospitality.",
+        landmarks: [
+          { name: "Jemaa el-Fnaa (Marrakech)", desc: "Bustling historic square filled with storytellers, musicians, and street food." },
+          { name: "Chefchaouen Blue Medina", desc: "Iconic blue-washed mountain town nestled in the Rif Mountains." },
+          { name: "Hassan II Mosque (Casablanca)", desc: "Architectural masterpiece perched dramatically over the Atlantic Ocean." }
+        ],
+        culturalHighlights: [
+          "Pouring sweet mint tea (Atay) from high above is a cherished symbol of hospitality.",
+          "Famed for intricate Zellige geometric tilework, leather tanneries, and aromatic tagines."
+        ],
+        language: {
+          name: "Arabic (Moroccan Darija)",
+          script: "Arabic Script (Right-to-Left)",
+          speechLang: "ar-MA",
+          fallbackSpeechLang: "ar-SA",
+          funFact: "Moroccan Darija blends Arabic with Amazigh, French, and Spanish influences!",
+          phrases: [
+            { english: "Hello / Peace be upon you", local: "السلام عليكم", phonetic: "As-salamu alaykum", tts: "السلام عليكم" },
+            { english: "Thank you", local: "شكراً", phonetic: "Shukran", tts: "شكراً" },
+            { english: "Please", local: "عافاك", phonetic: "Afak", tts: "عافاك" },
+            { english: "How are you?", local: "لاباس عليك؟", phonetic: "Labas alik?", tts: "لاباس عليك" },
+            { english: "Goodbye", local: "بسلامة", phonetic: "Bslama", tts: "مع السلامة" },
+            { english: "Yes / No", local: "إيه / لا", phonetic: "Iyeh / La", tts: "نعم، لا" },
+            { english: "Where is...?", local: "فين كاين...؟", phonetic: "Fin kayn...?", tts: "أين يوجد" },
+            { english: "Delicious!", local: "بنين بزاف!", phonetic: "Bnin bzzaf!", tts: "لذيذ جدا" }
+          ]
+        },
+        quiz: [
+          { q: "What is the capital city of Morocco?", options: ["Marrakech", "Casablanca", "Rabat", "Fes"], answer: 2 },
+          { q: "How do you say 'Thank you' in Arabic?", options: ["Marhaba", "Shukran", "Bslama", "Afak"], answer: 1 },
+          { q: "Which Moroccan city is famous for its blue-washed streets?", options: ["Chefchaouen", "Agadir", "Tangier", "Oujda"], answer: 0 }
+        ]
+      },
+      {
+        id: "japan",
+        name: "Japan",
+        flag: "🇯🇵",
+        continent: "Asia",
+        capital: "Tokyo",
+        population: "124.5M",
+        currency: "JPY (¥)",
+        themeGradient: "from-rose-500 via-pink-600 to-indigo-800",
+        tagline: "Where ancient Zen temples meet neon-lit futuristic metropolises.",
+        landmarks: [
+          { name: "Fushimi Inari Shrine (Kyoto)", desc: "Thousands of vermilion torii gates winding up sacred Mount Inari." },
+          { name: "Mount Fuji", desc: "Japan's iconic snow-capped volcanic peak and spiritual symbol." },
+          { name: "Shibuya Crossing (Tokyo)", desc: "The world's busiest pedestrian scramble surrounded by towering digital screens." }
+        ],
+        culturalHighlights: [
+          "Omotenashi represents selfless, wholehearted Japanese hospitality and attention to detail.",
+          "Bowing is the traditional greeting, with deeper bows showing greater respect."
+        ],
+        language: {
+          name: "Japanese",
+          script: "Kanji, Hiragana & Katakana",
+          speechLang: "ja-JP",
+          fallbackSpeechLang: "ja-JP",
+          funFact: "Japanese uses three writing systems simultaneously in almost every sentence!",
+          phrases: [
+            { english: "Hello", local: "こんにちは", phonetic: "Konnichiwa", tts: "こんにちは" },
+            { english: "Thank you", local: "ありがとうございます", phonetic: "Arigatou gozaimasu", tts: "ありがとうございます" },
+            { english: "Please", local: "お願いします", phonetic: "Onegaishimasu", tts: "お願いします" },
+            { english: "How are you?", local: "お元気ですか？", phonetic: "O-genki desu ka?", tts: "お元気ですか" },
+            { english: "Goodbye", local: "さようなら", phonetic: "Sayounara", tts: "さようなら" },
+            { english: "Yes / No", local: "はい / いいえ", phonetic: "Hai / Iie", tts: "はい、いいえ" },
+            { english: "Where is...?", local: "〜はどこですか？", phonetic: "...wa doko desu ka?", tts: "どこですか" },
+            { english: "Delicious!", local: "美味しい！", phonetic: "Oishii!", tts: "美味しい" }
+          ]
+        },
+        quiz: [
+          { q: "What does 'Oishii' mean in Japanese?", options: ["Goodbye", "Delicious", "Excuse me", "Where is it?"], answer: 1 },
+          { q: "Which three scripts are used in Japanese writing?", options: ["Hangul, Kanji, Romaji", "Kanji, Hiragana, Katakana", "Hanzi, Pinyin, Kana", "Cyrillic, Kanji, Hiragana"], answer: 1 },
+          { q: "Which city is home to the famous Fushimi Inari torii gates?", options: ["Osaka", "Sapporo", "Kyoto", "Yokohama"], answer: 2 }
+        ]
+      },
+      {
+        id: "spain",
+        name: "Spain",
+        flag: "🇪🇸",
+        continent: "Europe",
+        capital: "Madrid",
+        population: "48.6M",
+        currency: "EUR (€)",
+        themeGradient: "from-amber-500 via-red-600 to-rose-700",
+        tagline: "Sun-drenched plazas, passionate flamenco, Gaudí architecture, and late-night tapas.",
+        landmarks: [
+          { name: "La Sagrada Família (Barcelona)", desc: "Antoni Gaudí's awe-inspiring, intricately sculpted basilica." },
+          { name: "The Alhambra (Granada)", desc: "Stunning Moorish palace and fortress complex overlooking the Sierra Nevada." },
+          { name: "Museo del Prado (Madrid)", desc: "World-renowned art museum housing masterpieces by Velázquez and Goya." }
+        ],
+        culturalHighlights: [
+          "Sobremesa is the cherished tradition of lingering at the table chatting after a meal.",
+          "Tapas culture encourages sharing small plates while socializing with friends."
+        ],
+        language: {
+          name: "Spanish (Castilian)",
+          script: "Latin Alphabet (includes ñ)",
+          speechLang: "es-ES",
+          fallbackSpeechLang: "es-MX",
+          funFact: "Spanish is spoken by over 500 million native speakers across four continents.",
+          phrases: [
+            { english: "Hello", local: "¡Hola!", phonetic: "OH-lah", tts: "Hola" },
+            { english: "Thank you", local: "Muchas gracias", phonetic: "MOO-chahs GRAH-thyahs", tts: "Muchas gracias" },
+            { english: "Please", local: "Por favor", phonetic: "por fah-VOR", tts: "Por favor" },
+            { english: "How are you?", local: "¿Cómo estás?", phonetic: "KOH-moh ehs-TAHS", tts: "Cómo estás" },
+            { english: "Goodbye", local: "¡Hasta luego!", phonetic: "AHS-tah LWEH-goh", tts: "Hasta luego" },
+            { english: "Yes / No", local: "Sí / No", phonetic: "see / noh", tts: "Sí, no" },
+            { english: "Where is...?", local: "¿Dónde está...?", phonetic: "DOHN-deh ehs-TAH", tts: "Dónde está" },
+            { english: "Delicious!", local: "¡Qué rico!", phonetic: "keh REE-koh", tts: "Qué rico" }
+          ]
+        },
+        quiz: [
+          { q: "Which Moorish palace complex is located in Granada, Spain?", options: ["Alcázar", "Alhambra", "Prado", "Guggenheim"], answer: 1 },
+          { q: "How do you ask 'Where is...?' in Spanish?", options: ["¿Cómo estás?", "¿Qué hora es?", "¿Dónde está...?", "¿Cuánto cuesta?"], answer: 2 },
+          { q: "What is the capital of Spain?", options: ["Barcelona", "Seville", "Valencia", "Madrid"], answer: 3 }
+        ]
+      },
+      {
+        id: "france",
+        name: "France",
+        flag: "🇫🇷",
+        continent: "Europe",
+        capital: "Paris",
+        population: "68.4M",
+        currency: "EUR (€)",
+        themeGradient: "from-blue-600 via-indigo-600 to-rose-600",
+        tagline: "Global epicenter of haute cuisine, timeless art, châteaux, and alpine landscapes.",
+        landmarks: [
+          { name: "Eiffel Tower (Paris)", desc: "Iconic wrought-iron lattice tower sparkling over the Seine River." },
+          { name: "Mont-Saint-Michel (Normandy)", desc: "Medieval abbey perched atop a dramatic tidal island." },
+          { name: "Palace of Versailles", desc: "Opulent royal château famous for its Hall of Mirrors and manicured gardens." }
+        ],
+        culturalHighlights: [
+          "Always say 'Bonjour' before starting any conversation or entering a shop—it's essential politeness!",
+          "French gastronomy and bread-making (the baguette) are UNESCO-recognized cultural heritage."
+        ],
+        language: {
+          name: "French",
+          script: "Latin Alphabet (é, è, ê, ç)",
+          speechLang: "fr-FR",
+          fallbackSpeechLang: "fr-CA",
+          funFact: "Up to 45% of modern English vocabulary originates from Old French!",
+          phrases: [
+            { english: "Hello", local: "Bonjour", phonetic: "bohn-ZHOOR", tts: "Bonjour" },
+            { english: "Thank you", local: "Merci beaucoup", phonetic: "mehr-SEE boh-KOO", tts: "Merci beaucoup" },
+            { english: "Please", local: "S'il vous plaît", phonetic: "seel voo PLEH", tts: "S'il vous plaît" },
+            { english: "How are you?", local: "Comment ça va ?", phonetic: "koh-MAHN sah VAH", tts: "Comment ça va" },
+            { english: "Goodbye", local: "Au revoir", phonetic: "oh ruh-VWAHR", tts: "Au revoir" },
+            { english: "Yes / No", local: "Oui / Non", phonetic: "wee / nohn", tts: "Oui, non" },
+            { english: "Where is...?", local: "Où est... ?", phonetic: "oo EH", tts: "Où est" },
+            { english: "Delicious!", local: "C'est délicieux !", phonetic: "seh day-lee-SYUH", tts: "C'est délicieux" }
+          ]
+        },
+        quiz: [
+          { q: "What polite greeting should you always say when entering a French shop?", options: ["Au revoir", "Bonjour", "Merci", "Pardon"], answer: 1 },
+          { q: "How do you say 'Please' in French?", options: ["S'il vous plaît", "De rien", "Comment ça va", "Très bien"], answer: 0 },
+          { q: "Which famous tidal island abbey sits in Normandy?", options: ["Versailles", "Louvre", "Mont-Saint-Michel", "Chambord"], answer: 2 }
+        ]
+      },
+      {
+        id: "brazil",
+        name: "Brazil",
+        flag: "🇧🇷",
+        continent: "South America",
+        capital: "Brasília",
+        population: "216.4M",
+        currency: "BRL (R$)",
+        themeGradient: "from-emerald-600 via-teal-600 to-amber-500",
+        tagline: "Vibrant samba rhythms, the mighty Amazon rainforest, and golden tropical coastlines.",
+        landmarks: [
+          { name: "Christ the Redeemer (Rio de Janeiro)", desc: "Monumental Art Deco statue atop Mount Corcovado overlooking Rio." },
+          { name: "Iguaçu Falls", desc: "Spectacular system of 275 waterfalls bordering Argentina." },
+          { name: "Amazon Rainforest", desc: "Earth's largest tropical rainforest teeming with unmatched biodiversity." }
+        ],
+        culturalHighlights: [
+          "Brazilians are famously warm and expressive, often greeting friends with cheek kisses or hugs.",
+          "Football (futebol), Carnival, and bossa nova music are pillars of national joy."
+        ],
+        language: {
+          name: "Portuguese (Brazilian)",
+          script: "Latin Alphabet (ã, õ, ç)",
+          speechLang: "pt-BR",
+          fallbackSpeechLang: "pt-PT",
+          funFact: "Brazil is the only Portuguese-speaking country in the Americas!",
+          phrases: [
+            { english: "Hello", local: "Olá / Oi!", phonetic: "oh-LAH / oy", tts: "Olá" },
+            { english: "Thank you", local: "Obrigado / Obrigada", phonetic: "oh-bree-GAH-doo / dah", tts: "Muito obrigado" },
+            { english: "Please", local: "Por favor", phonetic: "por fah-VOR", tts: "Por favor" },
+            { english: "How are you?", local: "Tudo bem?", phonetic: "TOO-doo bayng", tts: "Tudo bem" },
+            { english: "Goodbye", local: "Tchau!", phonetic: "chow", tts: "Tchau" },
+            { english: "Yes / No", local: "Sim / Não", phonetic: "seeng / nowng", tts: "Sim, não" },
+            { english: "Where is...?", local: "Onde fica...?", phonetic: "OHN-jee FEE-kah", tts: "Onde fica" },
+            { english: "Delicious!", local: "Uma delícia!", phonetic: "OO-mah deh-LEE-syah", tts: "Uma delícia" }
+          ]
+        },
+        quiz: [
+          { q: "What is the official language of Brazil?", options: ["Spanish", "Portuguese", "French", "Brazilian"], answer: 1 },
+          { q: "What is the capital city of Brazil?", options: ["Rio de Janeiro", "São Paulo", "Brasília", "Salvador"], answer: 2 },
+          { q: "How do you casually ask 'How are you / All good?' in Brazil?", options: ["Tudo bem?", "Onde fica?", "Obrigado", "Bom dia"], answer: 0 }
+        ]
+      },
+      {
+        id: "south-korea",
+        name: "South Korea",
+        flag: "🇰🇷",
+        continent: "Asia",
+        capital: "Seoul",
+        population: "51.7M",
+        currency: "KRW (₩)",
+        themeGradient: "from-blue-600 via-indigo-700 to-rose-600",
+        tagline: "Dynamic blend of royal Joseon palaces, K-culture innovation, and sizzling street food.",
+        landmarks: [
+          { name: "Gyeongbokgung Palace (Seoul)", desc: "Grand 14th-century royal palace framed by Bukhansan Mountain." },
+          { name: "Jeju Island", desc: "Volcanic island paradise famed for lava tubes, waterfalls, and Hallasan peak." },
+          { name: "Bukchon Hanok Village", desc: "Historic neighborhood of preserved traditional wooden courtyard homes." }
+        ],
+        culturalHighlights: [
+          "Respect for elders is deeply woven into Korean speech levels and dining etiquette.",
+          "Korean BBQ and shared side dishes (banchan) turn every meal into a communal feast."
+        ],
+        language: {
+          name: "Korean",
+          script: "Hangul (한글)",
+          speechLang: "ko-KR",
+          fallbackSpeechLang: "ko-KR",
+          funFact: "King Sejong the Great invented Hangul in 1443 so every citizen could easily learn to read and write!",
+          phrases: [
+            { english: "Hello", local: "안녕하세요", phonetic: "An-nyeong-ha-se-yo", tts: "안녕하세요" },
+            { english: "Thank you", local: "감사합니다", phonetic: "Gam-sa-ham-ni-da", tts: "감사합니다" },
+            { english: "Please", local: "주세요", phonetic: "Ju-se-yo", tts: "주세요" },
+            { english: "How are you?", local: "잘 지냈어요?", phonetic: "Jal ji-nae-sseo-yo?", tts: "잘 지냈어요" },
+            { english: "Goodbye", local: "안녕히 가세요", phonetic: "An-nyeong-hi ga-se-yo", tts: "안녕히 가세요" },
+            { english: "Yes / No", local: "네 / 아니요", phonetic: "Ne / A-ni-yo", tts: "네, 아니요" },
+            { english: "Where is...?", local: "...어디예요?", phonetic: "...eo-di-ye-yo?", tts: "어디예요" },
+            { english: "Delicious!", local: "맛있어요!", phonetic: "Ma-shi-sseo-yo!", tts: "맛있어요" }
+          ]
+        },
+        quiz: [
+          { q: "What is the name of the Korean writing system?", options: ["Kanji", "Hangul", "Hiragana", "Pinyin"], answer: 1 },
+          { q: "How do you say 'Thank you' politely in Korean?", options: ["Annyeonghaseyo", "Mashisseoyo", "Gamsahamnida", "Aniyo"], answer: 2 },
+          { q: "Which volcanic island is South Korea's top resort destination?", options: ["Jeju Island", "Okinawa", "Bali", "Busan"], answer: 0 }
+        ]
+      },
+      {
+        id: "italy",
+        name: "Italy",
+        flag: "🇮🇹",
+        continent: "Europe",
+        capital: "Rome",
+        population: "58.9M",
+        currency: "EUR (€)",
+        themeGradient: "from-emerald-600 via-teal-600 to-red-600",
+        tagline: "Cradle of the Roman Empire, Renaissance art, coastal cliffs, and regional pasta.",
+        landmarks: [
+          { name: "The Colosseum (Rome)", desc: "Monumental ancient Roman amphitheater built nearly 2,000 years ago." },
+          { name: "Venice Grand Canal", desc: "Romantic waterway lined with Renaissance palaces and gliding gondolas." },
+          { name: "Florence Cathedral (Duomo)", desc: "Brunelleschi's terracotta dome crowning the birthplace of the Renaissance." }
+        ],
+        culturalHighlights: [
+          "La Passeggiata is the beloved evening stroll through town piazzas to socialize.",
+          "Cappuccino is traditionally enjoyed only at breakfast, never after a heavy pasta dinner!"
+        ],
+        language: {
+          name: "Italian",
+          script: "Latin Alphabet (21 core letters)",
+          speechLang: "it-IT",
+          fallbackSpeechLang: "it-IT",
+          funFact: "Musical tempo terms worldwide—like Allegro, Forte, and Piano—come straight from Italian!",
+          phrases: [
+            { english: "Hello / Good day", local: "Buongiorno / Ciao", phonetic: "bwon-JOR-noh / chow", tts: "Buongiorno" },
+            { english: "Thank you", local: "Grazie mille", phonetic: "GRAH-tsyeh MEEL-leh", tts: "Grazie mille" },
+            { english: "Please", local: "Per favore", phonetic: "pehr fah-VOH-reh", tts: "Per favore" },
+            { english: "How are you?", local: "Come stai?", phonetic: "KOH-meh STAH-ee", tts: "Come stai" },
+            { english: "Goodbye", local: "Arrivederci", phonetic: "ah-ree-veh-DEHR-chee", tts: "Arrivederci" },
+            { english: "Yes / No", local: "Sì / No", phonetic: "see / noh", tts: "Sì, no" },
+            { english: "Where is...?", local: "Dov'è...?", phonetic: "doh-VEH", tts: "Dov'è" },
+            { english: "Delicious!", local: "Buonissimo!", phonetic: "bwoh-NEES-see-moh", tts: "Buonissimo" }
+          ]
+        },
+        quiz: [
+          { q: "Which Italian word means both 'Hello' and 'Goodbye' informally?", options: ["Grazie", "Prego", "Ciao", "Buongiorno"], answer: 2 },
+          { q: "Where is the ancient Colosseum located?", options: ["Milan", "Venice", "Rome", "Naples"], answer: 2 },
+          { q: "How do you say 'Thank you' in Italian?", options: ["Grazie", "Per favore", "Scusa", "Dov'è"], answer: 0 }
+        ]
+      },
+      {
+        id: "germany",
+        name: "Germany",
+        flag: "🇩🇪",
+        continent: "Europe",
+        capital: "Berlin",
+        population: "84.4M",
+        currency: "EUR (€)",
+        themeGradient: "from-slate-800 via-red-700 to-amber-500",
+        tagline: "Fairytale castles, dense Black Forest trails, cutting-edge engineering, and rich history.",
+        landmarks: [
+          { name: "Brandenburg Gate (Berlin)", desc: "18th-century neoclassical monument symbolizing unity and peace." },
+          { name: "Neuschwanstein Castle (Bavaria)", desc: "Romantic hilltop palace that inspired Disney's Sleeping Beauty castle." },
+          { name: "Cologne Cathedral", desc: "Soaring twin-spired Gothic masterpiece overlooking the Rhine River." }
+        ],
+        culturalHighlights: [
+          "Germany boasts over 300 varieties of artisan bread and more than 20,000 castles.",
+          "Punctuality and environmental sustainability (Pfand bottle recycling) are daily norms."
+        ],
+        language: {
+          name: "German",
+          script: "Latin Alphabet (ä, ö, ü, ß)",
+          speechLang: "de-DE",
+          fallbackSpeechLang: "de-AT",
+          funFact: "German is famous for expressive compound words like 'Fernweh' (a longing for far-off places)!",
+          phrases: [
+            { english: "Hello", local: "Hallo / Guten Tag", phonetic: "HAH-loh / GOO-ten tahk", tts: "Guten Tag" },
+            { english: "Thank you", local: "Danke schön", phonetic: "DAHN-kuh shurn", tts: "Danke schön" },
+            { english: "Please", local: "Bitte", phonetic: "BIT-tuh", tts: "Bitte" },
+            { english: "How are you?", local: "Wie geht es Ihnen?", phonetic: "vee gayt es EE-nen", tts: "Wie geht es Ihnen" },
+            { english: "Goodbye", local: "Auf Wiedersehen", phonetic: "owf VEE-der-zay-en", tts: "Auf Wiedersehen" },
+            { english: "Yes / No", local: "Ja / Nein", phonetic: "yah / nine", tts: "Ja, nein" },
+            { english: "Where is...?", local: "Wo ist...?", phonetic: "voh ist", tts: "Wo ist" },
+            { english: "Delicious!", local: "Lecker!", phonetic: "LEK-er", tts: "Lecker" }
+          ]
+        },
+        quiz: [
+          { q: "Which Bavarian palace inspired Disney's fairytale castle?", options: ["Sanssouci", "Neuschwanstein", "Hohenzollern", "Heidelberg"], answer: 1 },
+          { q: "What does 'Danke schön' mean?", options: ["Excuse me", "Thank you very much", "Good morning", "How are you?"], answer: 1 },
+          { q: "What is the capital of Germany?", options: ["Munich", "Frankfurt", "Hamburg", "Berlin"], answer: 3 }
+        ]
+      },
+      {
+        id: "egypt",
+        name: "Egypt",
+        flag: "🇪🇬",
+        continent: "Africa",
+        capital: "Cairo",
+        population: "112.7M",
+        currency: "EGP (£)",
+        themeGradient: "from-amber-600 via-yellow-600 to-stone-800",
+        tagline: "Timeless land of the Pharaohs, monumental pyramids, and the life-giving Nile River.",
+        landmarks: [
+          { name: "Pyramids of Giza & Great Sphinx", desc: "Last surviving Wonder of the Ancient World on the edge of Cairo." },
+          { name: "Karnak & Luxor Temples", desc: "Colossal ancient temple complexes along the banks of the Nile." },
+          { name: "Abu Simbel", desc: "Twin massive rock-cut temples carved into a mountainside in Nubia." }
+        ],
+        culturalHighlights: [
+          "Egyptian cinema and music have long made Cairo the cultural heart of the Arab world.",
+          "Koshary—a hearty blend of lentils, pasta, rice, and spiced tomato sauce—is Egypt's beloved national dish."
+        ],
+        language: {
+          name: "Arabic (Egyptian Arabic)",
+          script: "Arabic Script (Right-to-Left)",
+          speechLang: "ar-EG",
+          fallbackSpeechLang: "ar-SA",
+          funFact: "Egyptian Arabic is the most widely understood Arabic dialect across the Middle East due to Egyptian films and TV!",
+          phrases: [
+            { english: "Hello / Welcome", local: "أهلاً وسهلاً", phonetic: "Ahlan wa sahlan", tts: "أهلاً وسهلاً" },
+            { english: "Thank you", local: "شكراً جزيلاً", phonetic: "Shukran gazilan", tts: "شكراً جزيلاً" },
+            { english: "Please", local: "من فضلك", phonetic: "Min fadlak", tts: "من فضلك" },
+            { english: "How are you?", local: "إزيك؟", phonetic: "Izzayak? / Izzayik?", tts: "كيف حالك" },
+            { english: "Goodbye", local: "مع السلامة", phonetic: "Ma'a as-salama", tts: "مع السلامة" },
+            { english: "Yes / No", local: "أيوه / لأ", phonetic: "Aywa / La'", tts: "نعم، لا" },
+            { english: "Where is...?", local: "فين...؟", phonetic: "Fayn...?", tts: "أين" },
+            { english: "Delicious!", local: "لذيذ قوي!", phonetic: "Lazeez awi!", tts: "لذيذ" }
+          ]
+        },
+        quiz: [
+          { q: "Which river forms the fertile lifeline of Egypt?", options: ["Tigris", "Euphrates", "Nile", "Jordan"], answer: 2 },
+          { q: "How do you say 'Welcome / Hello' in Egyptian Arabic?", options: ["Ahlan wa sahlan", "Ma'a as-salama", "Shukran", "Fayn"], answer: 0 },
+          { q: "Which ancient monument stands beside the Pyramids of Giza?", options: ["Parthenon", "Great Sphinx", "Colosseum", "Petra"], answer: 1 }
+        ]
+      },
+      {
+        id: "india",
+        name: "India",
+        flag: "🇮🇳",
+        continent: "Asia",
+        capital: "New Delhi",
+        population: "1.44B",
+        currency: "INR (₹)",
+        themeGradient: "from-orange-500 via-amber-500 to-emerald-600",
+        tagline: "A kaleidoscopic subcontinent of ancient traditions, aromatic spices, and vibrant festivals.",
+        landmarks: [
+          { name: "Taj Mahal (Agra)", desc: "Ivory-white marble mausoleum built as an eternal monument to love." },
+          { name: "Hawa Mahal (Jaipur)", desc: "Pink sandstone 'Palace of Winds' with 953 intricate lattice windows." },
+          { name: "Kerala Backwaters", desc: "Serene palm-fringed network of lagoons, canals, and houseboats." }
+        ],
+        culturalHighlights: [
+          "Folding hands together and saying 'Namaste' honors the divine spark within each person.",
+          "India is the birthplace of yoga, Ayurveda, chess, and the mathematical concept of zero."
+        ],
+        language: {
+          name: "Hindi",
+          script: "Devanagari Script (देवनागरी)",
+          speechLang: "hi-IN",
+          fallbackSpeechLang: "en-IN",
+          funFact: "Devanagari script is written left-to-right and is recognizable by the horizontal line connecting letters at the top!",
+          phrases: [
+            { english: "Hello", local: "नमस्ते", phonetic: "Namaste", tts: "नमस्ते" },
+            { english: "Thank you", local: "धन्यवाद", phonetic: "Dhanyavaad", tts: "धन्यवाद" },
+            { english: "Please", local: "कृपया", phonetic: "Kripaya", tts: "कृपया" },
+            { english: "How are you?", local: "आप कैसे हैं?", phonetic: "Aap kaise hain?", tts: "आप कैसे हैं" },
+            { english: "Goodbye", local: "अलविदा / फिर मिलेंगे", phonetic: "Alvida / Phir milenge", tts: "फिर मिलेंगे" },
+            { english: "Yes / No", local: "हाँ / नहीं", phonetic: "Haan / Nahin", tts: "हाँ, नहीं" },
+            { english: "Where is...?", local: "...कहाँ है?", phonetic: "...kahaan hai?", tts: "कहाँ है" },
+            { english: "Delicious!", local: "बहुत स्वादिष्ट!", phonetic: "Bahut swaadisht!", tts: "बहुत स्वादिष्ट" }
+          ]
+        },
+        quiz: [
+          { q: "What script is used to write Hindi?", options: ["Arabic", "Devanagari", "Hangul", "Cyrillic"], answer: 1 },
+          { q: "In which city is the Taj Mahal located?", options: ["Mumbai", "Agra", "New Delhi", "Jaipur"], answer: 1 },
+          { q: "How do you say 'Thank you' in Hindi?", options: ["Namaste", "Kripaya", "Dhanyavaad", "Kahaan"], answer: 2 }
+        ]
+      },
+      {
+        id: "turkey",
+        name: "Türkiye (Turkey)",
+        flag: "🇹🇷",
+        continent: "Asia",
+        capital: "Ankara",
+        population: "85.8M",
+        currency: "TRY (₺)",
+        themeGradient: "from-red-600 via-rose-600 to-amber-600",
+        tagline: "Where East meets West across the Bosphorus, from Byzantine domes to Cappadocia balloons.",
+        landmarks: [
+          { name: "Hagia Sophia (Istanbul)", desc: "Architectural marvel blending 1,500 years of Byzantine and Ottoman history." },
+          { name: "Cappadocia Fairy Chimneys", desc: "Surreal volcanic rock valleys dotted with cave hotels and hot air balloons." },
+          { name: "Pamukkale Travertines", desc: "Terraced white mineral pools cascading down a hillside." }
+        ],
+        culturalHighlights: [
+          "Turkish tea (çay) served in tulip-shaped glasses is offered everywhere as a gesture of friendship.",
+          "Grand bazaars, Turkish baths (hammams), and rich baklava reflect centuries of Silk Road heritage."
+        ],
+        language: {
+          name: "Turkish",
+          script: "Latin Alphabet (ç, ğ, ı, ö, ş, ü)",
+          speechLang: "tr-TR",
+          fallbackSpeechLang: "tr-TR",
+          funFact: "Turkish is an agglutinative language—you can add suffixes to a single root word to express an entire sentence!",
+          phrases: [
+            { english: "Hello", local: "Merhaba", phonetic: "MEHR-hah-bah", tts: "Merhaba" },
+            { english: "Thank you", local: "Teşekkür ederim", phonetic: "teh-shek-KOOR eh-deh-reem", tts: "Teşekkür ederim" },
+            { english: "Please", local: "Lütfen", phonetic: "LOOT-fen", tts: "Lütfen" },
+            { english: "How are you?", local: "Nasılsınız?", phonetic: "NAH-suhl-suh-nuhz", tts: "Nasılsınız" },
+            { english: "Goodbye", local: "Hoşça kalın", phonetic: "HOSH-chah kah-luhn", tts: "Hoşça kalın" },
+            { english: "Yes / No", local: "Evet / Hayır", phonetic: "eh-VET / HAH-yuhr", tts: "Evet, hayır" },
+            { english: "Where is...?", local: "...nerede?", phonetic: "...NEH-reh-deh", tts: "Nerede" },
+            { english: "Delicious!", local: "Çok lezzetli!", phonetic: "chok lez-ZET-lee", tts: "Çok lezzetli" }
+          ]
+        },
+        quiz: [
+          { q: "What is the capital city of Türkiye?", options: ["Istanbul", "Ankara", "Izmir", "Antalya"], answer: 1 },
+          { q: "How do you say 'Hello' in Turkish?", options: ["Lütfen", "Evet", "Merhaba", "Nerede"], answer: 2 },
+          { q: "Which region is famous for hot air balloons and 'fairy chimney' rock formations?", options: ["Pamukkale", "Cappadocia", "Ephesus", "Bodrum"], answer: 1 }
+        ]
+      },
+      {
+        id: "greece",
+        name: "Greece",
+        flag: "🇬🇷",
+        continent: "Europe",
+        capital: "Athens",
+        population: "10.3M",
+        currency: "EUR (€)",
+        themeGradient: "from-sky-600 via-blue-600 to-indigo-700",
+        tagline: "Birthplace of democracy, ancient philosophy, sunlit Aegean islands, and Mediterranean flavors.",
+        landmarks: [
+          { name: "The Acropolis & Parthenon (Athens)", desc: "Iconic 5th-century BC marble temple complex crowning Athens." },
+          { name: "Santorini Caldera", desc: "Cliffside whitewashed villages overlooking a deep-blue volcanic sea." },
+          { name: "Meteora Monasteries", desc: "Historic monasteries perched atop towering sandstone rock pillars." }
+        ],
+        culturalHighlights: [
+          "Philoxenia literally means 'friend to a stranger'—warm hospitality toward visitors is sacred.",
+          "Greek tavernas celebrate long meals of fresh olive oil, feta, grilled seafood, and lively conversation."
+        ],
+        language: {
+          name: "Greek",
+          script: "Greek Alphabet (Α, Β, Γ, Δ...)",
+          speechLang: "el-GR",
+          fallbackSpeechLang: "el-GR",
+          funFact: "Greek has the longest documented history of any Indo-European language—over 3,400 years!",
+          phrases: [
+            { english: "Hello", local: "Γεια σας", phonetic: "YAH-sahs", tts: "Γεια σας" },
+            { english: "Thank you", local: "Ευχαριστώ", phonetic: "ef-khah-ree-STOH", tts: "Ευχαριστώ" },
+            { english: "Please / You're welcome", local: "Παρακαλώ", phonetic: "pah-rah-kah-LOH", tts: "Παρακαλώ" },
+            { english: "How are you?", local: "Τι κάνετε;", phonetic: "tee KAH-neh-teh", tts: "Τι κάνετε" },
+            { english: "Goodbye", local: "Αντίο", phonetic: "ah-DEE-oh", tts: "Αντίο" },
+            { english: "Yes / No", local: "Ναι / Όχι", phonetic: "neh / OH-hee", tts: "Ναι, όχι" },
+            { english: "Where is...?", local: "Πού είναι...;", phonetic: "poo EE-neh", tts: "Πού είναι" },
+            { english: "Delicious!", local: "Πεντανόστιμο!", phonetic: "pen-dah-NOH-stee-moh", tts: "Πεντανόστιμο" }
+          ]
+        },
+        quiz: [
+          { q: "Be careful! In Greek, what does 'Nai' (Ναι) mean?", options: ["No", "Yes", "Goodbye", "Please"], answer: 1 },
+          { q: "Which ancient citadel overlooks Athens?", options: ["Colosseum", "Acropolis", "Delphi", "Knossos"], answer: 1 },
+          { q: "How do you say 'Thank you' in Greek?", options: ["Efharisto", "Parakalo", "Yassas", "Ohi"], answer: 0 }
+        ]
+      },
+      {
+        id: "mexico",
+        name: "Mexico",
+        flag: "🇲🇽",
+        continent: "North America",
+        capital: "Mexico City",
+        population: "129.4M",
+        currency: "MXN ($)",
+        themeGradient: "from-emerald-600 via-teal-600 to-rose-600",
+        tagline: "Ancient Maya and Aztec pyramids, colorful folk art, mariachi music, and UNESCO-listed cuisine.",
+        landmarks: [
+          { name: "Chichén Itzá (Yucatán)", desc: "Monumental Maya step-pyramid of El Castillo and astronomical observatory." },
+          { name: "Historic Center of Mexico City", desc: "Built atop the ancient Aztec capital Tenochtitlan with grand plazas." },
+          { name: "Oaxaca & Monte Albán", desc: "Cultural culinary capital surrounded by ancient Zapotec hilltop ruins." }
+        ],
+        culturalHighlights: [
+          "Día de los Muertos (Day of the Dead) honors loved ones with marigold altars, music, and joy.",
+          "Mexican cuisine was the first national gastronomy inscribed on UNESCO's Intangible Heritage list."
+        ],
+        language: {
+          name: "Spanish (Mexican)",
+          script: "Latin Alphabet",
+          speechLang: "es-MX",
+          fallbackSpeechLang: "es-ES",
+          funFact: "English words like chocolate, tomato, avocado, and coyote all come from Mexico's Nahuatl language!",
+          phrases: [
+            { english: "Hello / What's up?", local: "¡Hola! ¿Qué tal?", phonetic: "OH-lah keh tahl", tts: "Hola, qué tal" },
+            { english: "Thank you", local: "Muchas gracias", phonetic: "MOO-chahs GRAH-syahs", tts: "Muchas gracias" },
+            { english: "Please", local: "Por favor", phonetic: "por fah-VOR", tts: "Por favor" },
+            { english: "How are you?", local: "¿Cómo estás?", phonetic: "KOH-moh ehs-TAHS", tts: "Cómo estás" },
+            { english: "Goodbye", local: "¡Nos vemos!", phonetic: "nohs BEH-mohs", tts: "Nos vemos" },
+            { english: "Yes / No", local: "Sí / No", phonetic: "see / noh", tts: "Sí, no" },
+            { english: "Where is...?", local: "¿Dónde está...?", phonetic: "DOHN-deh ehs-TAH", tts: "Dónde está" },
+            { english: "Delicious!", local: "¡Qué rico!", phonetic: "keh REE-koh", tts: "Qué rico" }
+          ]
+        },
+        quiz: [
+          { q: "Which ancient indigenous Mexican language gave English the word 'chocolate'?", options: ["Quechua", "Nahuatl", "Guarani", "Tupi"], answer: 1 },
+          { q: "Which famous Maya pyramid is located in the Yucatán Peninsula?", options: ["Machu Picchu", "Chichén Itzá", "Tikal", "Teotihuacán"], answer: 1 },
+          { q: "How do you say 'See you later / Goodbye' in Mexican Spanish?", options: ["Nos vemos", "Buenos días", "Por favor", "De nada"], answer: 0 }
+        ]
+      },
+      {
+        id: "thailand",
+        name: "Thailand",
+        flag: "🇹🇭",
+        continent: "Asia",
+        capital: "Bangkok",
+        population: "71.8M",
+        currency: "THB (฿)",
+        themeGradient: "from-amber-500 via-orange-500 to-indigo-700",
+        tagline: "The Land of Smiles—glittering golden temples, emerald islands, and vibrant night markets.",
+        landmarks: [
+          { name: "The Grand Palace & Wat Phra Kaew (Bangkok)", desc: "Dazzling royal complex housing the sacred Emerald Buddha." },
+          { name: "Chiang Mai Old City & Doi Suthep", desc: "Misty northern mountains dotted with ancient Lanna temples." },
+          { name: "Phang Nga Bay & Phi Phi Islands", desc: "Dramatic limestone karsts rising out of turquoise Andaman waters." }
+        ],
+        culturalHighlights: [
+          "The 'Wai'—pressing palms together at chest level with a slight bow—is Thailand's graceful greeting.",
+          "Thai food balances sweet, sour, salty, and spicy flavors in harmony (like Pad Thai and Tom Yum)."
+        ],
+        language: {
+          name: "Thai",
+          script: "Thai Script (อักษรไทย)",
+          speechLang: "th-TH",
+          fallbackSpeechLang: "th-TH",
+          funFact: "Thai is a tonal language with 5 distinct tones—changing pitch completely changes a word's meaning!",
+          phrases: [
+            { english: "Hello", local: "สวัสดีครับ / ค่ะ", phonetic: "Sa-wat-dee khrap (m) / kha (f)", tts: "สวัสดี" },
+            { english: "Thank you", local: "ขอบคุณครับ / ค่ะ", phonetic: "Khob khun khrap / kha", tts: "ขอบคุณ" },
+            { english: "Please", local: "กรุณา", phonetic: "Ka-ru-na", tts: "กรุณา" },
+            { english: "How are you?", local: "สบายดีไหม?", phonetic: "Sa-bai dee mai?", tts: "สบายดีไหม" },
+            { english: "Goodbye", local: "ลาก่อน", phonetic: "Laa gawn", tts: "ลาก่อน" },
+            { english: "Yes / No", local: "ใช่ / ไม่ใช่", phonetic: "Chai / Mai chai", tts: "ใช่, ไม่ใช่" },
+            { english: "Where is...?", local: "...อยู่ที่ไหน?", phonetic: "...yoo tee nai?", tts: "อยู่ที่ไหน" },
+            { english: "Delicious!", local: "อร่อยมาก!", phonetic: "A-roi maak!", tts: "อร่อยมาก" }
+          ]
+        },
+        quiz: [
+          { q: "What is the traditional Thai greeting with palms pressed together called?", options: ["Namaste", "Wai", "Kowtow", "Aloha"], answer: 1 },
+          { q: "What does 'A-roi maak' mean in Thai?", options: ["Very expensive", "Very delicious", "Good morning", "Turn left"], answer: 1 },
+          { q: "What is the capital city of Thailand?", options: ["Phuket", "Chiang Mai", "Bangkok", "Pattaya"], answer: 2 }
+        ]
+      },
+      {
+        id: "sweden",
+        name: "Sweden",
+        flag: "🇸🇪",
+        continent: "Europe",
+        capital: "Stockholm",
+        population: "10.5M",
+        currency: "SEK (kr)",
+        themeGradient: "from-blue-600 via-sky-500 to-amber-400",
+        tagline: "Archipelago islands, minimalist Scandinavian design, pine forests, and Northern Lights.",
+        landmarks: [
+          { name: "Gamla Stan (Stockholm)", desc: "Cobblestone medieval old town spread across 14 archipelago islands." },
+          { name: "Abisko National Park (Lapland)", desc: "One of the world's premier spots to witness the Aurora Borealis." },
+          { name: "Vasa Museum", desc: "Houses an intact 17th-century royal warship salvaged from Stockholm harbor." }
+        ],
+        culturalHighlights: [
+          "'Fika' is Sweden's cherished daily coffee-and-cinnamon-bun break with colleagues or friends.",
+          "'Allemansrätten' grants everyone the right to roam freely through nature responsibly."
+        ],
+        language: {
+          name: "Swedish",
+          script: "Latin Alphabet (å, ä, ö)",
+          speechLang: "sv-SE",
+          fallbackSpeechLang: "sv-SE",
+          funFact: "Swedish has a melodic pitch accent that gives spoken sentences a sing-song rhythm!",
+          phrases: [
+            { english: "Hello", local: "Hej!", phonetic: "hay", tts: "Hej" },
+            { english: "Thank you", local: "Tack så mycket", phonetic: "tahk soh MIK-eh", tts: "Tack så mycket" },
+            { english: "Please", local: "Snälla", phonetic: "SNEL-lah", tts: "Snälla" },
+            { english: "How are you?", local: "Hur mår du?", phonetic: "hoor mor doo", tts: "Hur mår du" },
+            { english: "Goodbye", local: "Hej då!", phonetic: "hay doh", tts: "Hej då" },
+            { english: "Yes / No", local: "Ja / Nej", phonetic: "yah / nay", tts: "Ja, nej" },
+            { english: "Where is...?", local: "Var ligger...?", phonetic: "vahr LIG-ger", tts: "Var ligger" },
+            { english: "Delicious!", local: "Jättegott!", phonetic: "YET-teh-got", tts: "Jättegott" }
+          ]
+        },
+        quiz: [
+          { q: "What is the beloved Swedish tradition of taking a coffee and pastry break called?", options: ["Hygge", "Fika", "Lagom", "Skål"], answer: 1 },
+          { q: "How do you say 'Hello' and 'Goodbye' in Swedish?", options: ["Hej / Hej då", "Tack / Varsågod", "Ja / Nej", "God natt"], answer: 0 },
+          { q: "Which museum in Stockholm displays a salvaged 17th-century warship?", options: ["ABBA Museum", "Vasa Museum", "Nobel Museum", "Skansen"], answer: 1 }
+        ]
+      },
+      {
+        id: "kenya",
+        name: "Kenya",
+        flag: "🇰🇪",
+        continent: "Africa",
+        capital: "Nairobi",
+        population: "55.1M",
+        currency: "KES (KSh)",
+        themeGradient: "from-emerald-700 via-red-700 to-stone-900",
+        tagline: "Iconic savannah safaris, snow-dusted Mount Kenya, and Swahili coastal heritage.",
+        landmarks: [
+          { name: "Maasai Mara National Reserve", desc: "World-famous savannah home to the Great Wildebeest Migration and Big Five." },
+          { name: "Amboseli National Park", desc: "Renowned for large elephant herds framed by Mount Kilimanjaro." },
+          { name: "Lamu Old Town", desc: "UNESCO-listed Swahili island settlement with centuries-old coral stone architecture." }
+        ],
+        culturalHighlights: [
+          "'Harambee' (all pull together) is Kenya's national motto of community solidarity.",
+          "Kenya is world-famous for its long-distance runners and vibrant Maasai beadwork."
+        ],
+        language: {
+          name: "Swahili (Kiswahili)",
+          script: "Latin Alphabet",
+          speechLang: "sw-KE",
+          fallbackSpeechLang: "en-GB",
+          funFact: "Swahili serves as a unifying lingua franca across East Africa—and 'Safari' literally means 'journey' in Swahili!",
+          phrases: [
+            { english: "Hello", local: "Jambo / Habari", phonetic: "JAHM-boh / hah-BAH-ree", tts: "Habari" },
+            { english: "Thank you", local: "Asante sana", phonetic: "ah-SAHN-teh SAH-nah", tts: "Asante sana" },
+            { english: "Please", local: "Tafadhali", phonetic: "tah-fah-DHAH-lee", tts: "Tafadhali" },
+            { english: "How are you?", local: "Habari yako?", phonetic: "hah-BAH-ree YAH-koh", tts: "Habari yako" },
+            { english: "Goodbye", local: "Kwaheri", phonetic: "kwah-HEH-ree", tts: "Kwaheri" },
+            { english: "Yes / No", local: "Ndiyo / Hapana", phonetic: "n-DEE-yoh / hah-PAH-nah", tts: "Ndiyo, hapana" },
+            { english: "Where is...?", local: "...iko wapi?", phonetic: "...EE-koh WAH-pee", tts: "Iko wapi" },
+            { english: "Delicious!", local: "Tamu sana!", phonetic: "TAH-moo SAH-nah", tts: "Tamu sana" }
+          ]
+        },
+        quiz: [
+          { q: "What does the Swahili word 'Safari' literally translate to in English?", options: ["Lion", "Journey", "Welcome", "Savannah"], answer: 1 },
+          { q: "How do you say 'Thank you very much' in Swahili?", options: ["Kwaheri", "Tafadhali", "Asante sana", "Hapana"], answer: 2 },
+          { q: "What is the capital city of Kenya?", options: ["Mombasa", "Nairobi", "Kisumu", "Lamu"], answer: 1 }
+        ]
+      },
+      {
+        id: "china",
+        name: "China",
+        flag: "🇨🇳",
+        continent: "Asia",
+        capital: "Beijing",
+        population: "1.41B",
+        currency: "CNY (¥)",
+        themeGradient: "from-red-600 via-rose-700 to-amber-500",
+        tagline: "Five millennia of continuous civilization, misty karst peaks, and high-speed innovation.",
+        landmarks: [
+          { name: "The Great Wall of China", desc: "Monumental ancient fortification winding over 13,000 miles across mountains." },
+          { name: "The Forbidden City (Beijing)", desc: "Vast imperial palace complex of 980 historic wooden buildings." },
+          { name: "Terracotta Army (Xi'an)", desc: "Thousands of life-sized clay soldiers guarding China's first emperor." }
+        ],
+        culturalHighlights: [
+          "Tea culture, calligraphy, and family reunions during Lunar New Year are central pillars of life.",
+          "Eight major culinary traditions range from fiery Sichuan peppercorns to delicate Cantonese dim sum."
+        ],
+        language: {
+          name: "Mandarin Chinese",
+          script: "Chinese Characters (汉字) & Pinyin",
+          speechLang: "zh-CN",
+          fallbackSpeechLang: "zh-TW",
+          funFact: "Chinese characters are logograms—each character represents a unit of meaning rather than a phonetic letter!",
+          phrases: [
+            { english: "Hello", local: "你好", phonetic: "Nǐ hǎo", tts: "你好" },
+            { english: "Thank you", local: "谢谢", phonetic: "Xièxie", tts: "谢谢" },
+            { english: "Please", local: "请", phonetic: "Qǐng", tts: "请" },
+            { english: "How are you?", local: "你好吗？", phonetic: "Nǐ hǎo ma?", tts: "你好吗" },
+            { english: "Goodbye", local: "再见", phonetic: "Zàijiàn", tts: "再见" },
+            { english: "Yes / No", local: "是 / 不是", phonetic: "Shì / Bù shì", tts: "是，不是" },
+            { english: "Where is...?", local: "...在哪里？", phonetic: "...zài nǎlǐ?", tts: "在哪里" },
+            { english: "Delicious!", local: "很好吃！", phonetic: "Hěn hǎochī!", tts: "很好吃" }
+          ]
+        },
+        quiz: [
+          { q: "What is the romanized phonetic system used to spell Mandarin sounds?", options: ["Hangul", "Pinyin", "Kanji", "Romaji"], answer: 1 },
+          { q: "How do you say 'Goodbye' in Mandarin Chinese?", options: ["Nǐ hǎo", "Xièxie", "Zàijiàn", "Hǎochī"], answer: 2 },
+          { q: "In which city is the ancient Terracotta Army located?", options: ["Shanghai", "Beijing", "Xi'an", "Chengdu"], answer: 2 }
+        ]
+      },
+      {
+        id: "argentina",
+        name: "Argentina",
+        flag: "🇦🇷",
+        continent: "South America",
+        capital: "Buenos Aires",
+        population: "46.6M",
+        currency: "ARS ($)",
+        themeGradient: "from-sky-500 via-blue-600 to-amber-400",
+        tagline: "Passionate tango streets, Patagonian glaciers, Andean vineyards, and yerba mate rituals.",
+        landmarks: [
+          { name: "Perito Moreno Glacier (Patagonia)", desc: "Massive advancing blue glacier wall in Los Glaciares National Park." },
+          { name: "La Boca & Caminito (Buenos Aires)", desc: "Colorful zinc-walled neighborhood where tango music fills the streets." },
+          { name: "Mendoza Wine Country", desc: "Sun-soaked Malbec vineyards framed by the snow-capped Andes." }
+        ],
+        culturalHighlights: [
+          "Sharing 'Mate'—an herbal infusion sipped from a gourd through a metal straw—is the ultimate social ritual.",
+          "Rioplatense Spanish uses 'vos' instead of 'tú' and pronounces 'll' and 'y' like 'sh'!"
+        ],
+        language: {
+          name: "Spanish (Rioplatense)",
+          script: "Latin Alphabet",
+          speechLang: "es-AR",
+          fallbackSpeechLang: "es-ES",
+          funFact: "In Buenos Aires, 'Calle' (street) is pronounced 'KAH-sheh' due to unique Italian-influenced intonation!",
+          phrases: [
+            { english: "Hello / Hey!", local: "¡Hola! ¿Todo bien?", phonetic: "OH-lah TOH-doh byehn", tts: "Hola, todo bien" },
+            { english: "Thank you", local: "Muchas gracias", phonetic: "MOO-chahs GRAH-syahs", tts: "Muchas gracias" },
+            { english: "Please", local: "Por favor", phonetic: "por fah-VOR", tts: "Por favor" },
+            { english: "How are you?", local: "¿Cómo andás?", phonetic: "KOH-moh ahn-DAHS", tts: "Cómo andás" },
+            { english: "Goodbye", local: "¡Chau!", phonetic: "chow", tts: "Chau" },
+            { english: "Yes / No", local: "Sí / No", phonetic: "see / noh", tts: "Sí, no" },
+            { english: "Where is...?", local: "¿Dónde queda...?", phonetic: "DOHN-deh KEH-dah", tts: "Dónde queda" },
+            { english: "Delicious!", local: "¡Riquísimo!", phonetic: "ree-KEE-see-moh", tts: "Riquísimo" }
+          ]
+        },
+        quiz: [
+          { q: "What traditional herbal tea is shared in a gourd across Argentina?", options: ["Matcha", "Mate", "Chai", "Atay"], answer: 1 },
+          { q: "Which dance originated in the neighborhoods of Buenos Aires?", options: ["Samba", "Flamenco", "Tango", "Salsa"], answer: 2 },
+          { q: "How do Argentines commonly say 'Goodbye'?", options: ["Chau", "Obrigado", "Tchau", "Zàijiàn"], answer: 0 }
+        ]
+      },
+      {
+        id: "portugal",
+        name: "Portugal",
+        flag: "🇵🇹",
+        continent: "Europe",
+        capital: "Lisbon",
+        population: "10.4M",
+        currency: "EUR (€)",
+        themeGradient: "from-emerald-600 via-teal-700 to-red-600",
+        tagline: "Atlantic surf cliffs, soulful Fado ballads, pastel tiles, and custard tarts.",
+        landmarks: [
+          { name: "Belém Tower & Jerónimos Monastery (Lisbon)", desc: "Ornate Manueline stone monuments celebrating Portugal's Age of Discovery." },
+          { name: "Pena Palace (Sintra)", desc: "Colorful Romanticist castle perched high in the misty Sintra hills." },
+          { name: "Douro Valley", desc: "Terraced river valley producing world-famous Port wine." }
+        ],
+        culturalHighlights: [
+          "'Saudade' is a poetic Portuguese word describing a deep, nostalgic longing for something loved.",
+          "Azulejos—hand-painted blue and white ceramic tiles—adorn churches, train stations, and homes."
+        ],
+        language: {
+          name: "Portuguese (European)",
+          script: "Latin Alphabet",
+          speechLang: "pt-PT",
+          fallbackSpeechLang: "pt-BR",
+          funFact: "Portuguese is the 6th most spoken native language in the world across four continents.",
+          phrases: [
+            { english: "Hello / Good day", local: "Olá / Bom dia", phonetic: "oh-LAH / bohm DEE-ah", tts: "Bom dia" },
+            { english: "Thank you", local: "Obrigado / Obrigada", phonetic: "oh-bree-GAH-doo / dah", tts: "Muito obrigado" },
+            { english: "Please", local: "Por favor", phonetic: "por fah-VOR", tts: "Por favor" },
+            { english: "How are you?", local: "Como está?", phonetic: "KOH-moo sh-TAH", tts: "Como está" },
+            { english: "Goodbye", local: "Adeus", phonetic: "ah-DEH-oosh", tts: "Adeus" },
+            { english: "Yes / No", local: "Sim / Não", phonetic: "seeng / nowng", tts: "Sim, não" },
+            { english: "Where is...?", local: "Onde fica...?", phonetic: "OHN-deh FEE-kah", tts: "Onde fica" },
+            { english: "Delicious!", local: "Delicioso!", phonetic: "deh-lee-SYOH-zoo", tts: "Delicioso" }
+          ]
+        },
+        quiz: [
+          { q: "What are Portugal's iconic painted blue-and-white ceramic tiles called?", options: ["Zellige", "Azulejos", "Fado", "Pastéis"], answer: 1 },
+          { q: "How do you say 'Goodbye' in European Portuguese?", options: ["Adiós", "Adeus", "Arrivederci", "Au revoir"], answer: 1 },
+          { q: "What is the capital city of Portugal?", options: ["Porto", "Faro", "Lisbon", "Coimbra"], answer: 2 }
+        ]
+      },
+      {
+        id: "australia",
+        name: "Australia",
+        flag: "🇦🇺",
+        continent: "Oceania",
+        capital: "Canberra",
+        population: "26.9M",
+        currency: "AUD ($)",
+        themeGradient: "from-sky-600 via-teal-600 to-amber-500",
+        tagline: "The Great Barrier Reef, ancient Outback red rock, surf culture, and unique wildlife.",
+        landmarks: [
+          { name: "Sydney Opera House & Harbour Bridge", desc: "Sail-shaped architectural icon overlooking Sydney Harbour." },
+          { name: "Uluru (Ayers Rock)", desc: "Sacred sandstone monolith glowing crimson in the heart of the Red Centre." },
+          { name: "Great Barrier Reef", desc: "World's largest coral reef system visible from space." }
+        ],
+        culturalHighlights: [
+          "Indigenous Aboriginal Australians possess the world's oldest continuous living culture (over 65,000 years).",
+          "Laid-back 'no worries' attitude, coastal café culture, and colorful Aussie slang."
+        ],
+        language: {
+          name: "English (Australian)",
+          script: "Latin Alphabet",
+          speechLang: "en-AU",
+          fallbackSpeechLang: "en-GB",
+          funFact: "Australians love shortening words with '-o' or '-ie'—like 'arvo' (afternoon) and 'brekkie' (breakfast)!",
+          phrases: [
+            { english: "Hello / Good day", local: "G'day mate!", phonetic: "guh-DAY mayt", tts: "G'day mate!" },
+            { english: "Thank you", local: "Cheers / Ta!", phonetic: "cheerz / tah", tts: "Cheers, thank you!" },
+            { english: "Please / No worries", local: "No worries!", phonetic: "noh WUH-reez", tts: "No worries!" },
+            { english: "How are you?", local: "How ya going?", phonetic: "how yah GOH-in", tts: "How ya going?" },
+            { english: "Goodbye", local: "See ya later / Hooroo", phonetic: "see yah LAY-tah", tts: "See ya later!" },
+            { english: "Yes / No", local: "Yeah / Nah", phonetic: "yeh / nah", tts: "Yeah, nah" },
+            { english: "Where is...?", local: "Where's the servo / beach?", phonetic: "wehrz thuh...", tts: "Where is the beach?" },
+            { english: "Delicious!", local: "Ripper / Bonza!", phonetic: "RIP-pah", tts: "That's a ripper!" }
+          ]
+        },
+        quiz: [
+          { q: "What is the capital city of Australia?", options: ["Sydney", "Melbourne", "Canberra", "Brisbane"], answer: 2 },
+          { q: "In Australian slang, what does 'arvo' mean?", options: ["Avocado", "Afternoon", "Arrival", "Barbecue"], answer: 1 },
+          { q: "What is the sacred sandstone monolith in Australia's Red Centre?", options: ["Uluru", "Bondi", "Kakadu", "Daintree"], answer: 0 }
+        ]
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 3. APPLICATION STATE & PERSISTENCE
+     * =========================================================================
+     */
+    const state = {
+      appLang: localStorage.getItem("linguaAtlas_appLang") || "en",
+      selectedContinent: "All",
+      searchQuery: "",
+      activeCountryId: "morocco",
+      activeTab: "overview",
+      xp: parseInt(localStorage.getItem("linguaAtlas_xp") || "0", 10),
+      exploredCountries: JSON.parse(localStorage.getItem("linguaAtlas_explored") || '["morocco"]'),
+      learnedPhrases: JSON.parse(localStorage.getItem("linguaAtlas_learnedPhrases") || "[]"),
+      completedQuizzes: JSON.parse(localStorage.getItem("linguaAtlas_quizzes") || "[]"),
+      flashcardIndex: 0,
+      flashcardFlipped: false,
+      quizIndex: 0,
+      quizScore: 0,
+      quizAnswered: null,
+      quizFinished: false,
+      aiInput: "",
+      aiLoading: false,
+      aiResult: null
+    };
+
+    const CONTINENTS = ["All", "Africa", "Asia", "Europe", "North America", "South America", "Oceania"];
+
+    const BADGES_CATALOG = [
+      { id: "first_step", title: "First Steps", desc: "Explore your first destination", icon: "fa-compass", req: () => state.exploredCountries.length >= 1 },
+      { id: "globe_trotter", title: "Globe Trotter", desc: "Explore 5 different countries", icon: "fa-plane-departure", req: () => state.exploredCountries.length >= 5 },
+      { id: "polyglot_starter", title: "Polyglot Ear", desc: "Earn 50+ Explorer XP", icon: "fa-headphones", req: () => state.xp >= 50 },
+      { id: "quiz_master", title: "Culture Scholar", desc: "Complete 2 country quizzes", icon: "fa-graduation-cap", req: () => state.completedQuizzes.length >= 2 },
+      { id: "world_citizen", title: "World Citizen", desc: "Explore 10+ countries", icon: "fa-earth-americas", req: () => state.exploredCountries.length >= 10 },
+      { id: "master_linguist", title: "Master Linguist", desc: "Earn 200+ Explorer XP", icon: "fa-crown", req: () => state.xp >= 200 }
+    ];
+
+    function t() {
+      return UI_STRINGS[state.appLang] || UI_STRINGS.en;
+    }
+
+    /**
+     * =========================================================================
+     * 4. APP LANGUAGE SWITCHER & STANDALONE CHROME EXPORT
+     * =========================================================================
+     */
+    function changeAppLanguage(langCode) {
+      if (!UI_STRINGS[langCode]) return;
+      state.appLang = langCode;
+      localStorage.setItem("linguaAtlas_appLang", langCode);
+
+      const strings = t();
+      document.documentElement.lang = langCode;
+      document.documentElement.dir = strings.dir;
+
+      applyStaticUITranslations();
+      renderContinentFilters();
+      renderCountryList();
+      renderCountryDetail();
+      showToast(strings.toasts.langSwitched, "fa-globe text-sky-400");
+    }
+
+    function applyStaticUITranslations() {
+      const s = t();
+      document.getElementById("appLanguageSelect").value = state.appLang;
+      document.getElementById("headerSubtitle").textContent = s.subtitle;
+      document.getElementById("globalSearchInput").placeholder = s.searchPlaceholder;
+      document.getElementById("mobileSearchInput").placeholder = s.searchPlaceholder;
+      document.getElementById("downloadChromeLabel").textContent = s.saveChrome;
+      document.getElementById("randomBtnLabel").textContent = s.randomBtn;
+      document.getElementById("destinationsHeading").textContent = s.destinations;
+      document.getElementById("tapToExploreLabel").textContent = s.tapToExplore;
+    }
+
+    /**
+     * Downloads the full self-contained HTML file so the user can open it directly in Google Chrome
+     */
+    function downloadStandaloneSite() {
+      const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "LinguaAtlas-World-Explorer.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(t().toasts.chromeDownloaded, "fa-brands fa-chrome text-emerald-400");
+    }
+
+    /**
+     * =========================================================================
+     * 5. HELPER UTILITIES (XP, TOASTS, WEB SPEECH TTS)
+     * =========================================================================
+     */
+    function saveProgress() {
+      localStorage.setItem("linguaAtlas_xp", state.xp.toString());
+      localStorage.setItem("linguaAtlas_explored", JSON.stringify(state.exploredCountries));
+      localStorage.setItem("linguaAtlas_learnedPhrases", JSON.stringify(state.learnedPhrases));
+      localStorage.setItem("linguaAtlas_quizzes", JSON.stringify(state.completedQuizzes));
+      updateHeaderStats();
+    }
+
+    function addXP(amount, reason) {
+      state.xp += amount;
+      saveProgress();
+      showToast(`+${amount} XP: ${reason}`, "fa-star text-amber-400");
+    }
+
+    function updateHeaderStats() {
+      document.getElementById("headerXpText").textContent = `${state.xp} XP`;
+      const unlockedCount = BADGES_CATALOG.filter(b => b.req()).length;
+      document.getElementById("headerBadgeCount").textContent = unlockedCount;
+    }
+
+    let toastTimeout = null;
+    function showToast(message, iconClass = "fa-circle-info text-sky-400") {
+      const banner = document.getElementById("toastBanner");
+      const icon = document.getElementById("toastIcon");
+      const msg = document.getElementById("toastMessage");
+
+      icon.className = `fa-solid ${iconClass}`;
+      msg.textContent = message;
+
+      banner.classList.remove("translate-y-24", "opacity-0");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add("translate-y-24", "opacity-0");
+      }, 3200);
+    }
+
+    function speakPhrase(text, langCode, fallbackLang, btnElement = null) {
+      if (!("speechSynthesis" in window)) {
+        showToast(t().toasts.noSpeech, "fa-triangle-exclamation text-amber-400");
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      const voices = window.speechSynthesis.getVoices();
+
+      let matchedVoice = voices.find(v => v.lang.toLowerCase() === langCode.toLowerCase()) ||
+                         voices.find(v => v.lang.toLowerCase().startsWith(langCode.split("-")[0].toLowerCase())) ||
+                         voices.find(v => fallbackLang && v.lang.toLowerCase().startsWith(fallbackLang.split("-")[0].toLowerCase()));
+
+      if (matchedVoice) {
+        utterance.voice = matchedVoice;
+        utterance.lang = matchedVoice.lang;
+      } else {
+        utterance.lang = langCode;
+      }
+
+      utterance.rate = 0.92;
+      utterance.pitch = 1.0;
+
+      if (btnElement) {
+        btnElement.classList.add("speaking-pulse", "bg-sky-600", "text-white");
+        utterance.onend = () => btnElement.classList.remove("speaking-pulse", "bg-sky-600", "text-white");
+        utterance.onerror = () => btnElement.classList.remove("speaking-pulse", "bg-sky-600", "text-white");
+      }
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    function getLocalizedPhraseMeaning(phraseObj, index) {
+      if (state.appLang === "en") return phraseObj.english;
+      const standardList = t().phrasesStandard;
+      if (standardList && standardList[index]) {
+        return `${standardList[index]} (${phraseObj.english})`;
+      }
+      return phraseObj.english;
+    }
+
+    function toggleLearnedPhrase(countryId, phraseIdx) {
+      const key = `${countryId}_${phraseIdx}`;
+      const existingIdx = state.learnedPhrases.indexOf(key);
+      if (existingIdx === -1) {
+        state.learnedPhrases.push(key);
+        addXP(15, t().languageTab.learnedBadge);
+      } else {
+        state.learnedPhrases.splice(existingIdx, 1);
+        saveProgress();
+      }
+      renderCountryDetail();
+    }
+
+    /**
+     * =========================================================================
+     * 6. FILTERING & NAVIGATION ACTIONS
+     * =========================================================================
+     */
+    function getFilteredCountries() {
+      return COUNTRIES_DATA.filter(c => {
+        const matchesContinent = state.selectedContinent === "All" ||
+                                 c.continent.toLowerCase().includes(state.selectedContinent.toLowerCase());
+        const q = state.searchQuery.trim().toLowerCase();
+        const matchesSearch = !q ||
+          c.name.toLowerCase().includes(q) ||
+          c.capital.toLowerCase().includes(q) ||
+          c.language.name.toLowerCase().includes(q) ||
+          c.continent.toLowerCase().includes(q);
+        return matchesContinent && matchesSearch;
+      });
+    }
+
+    function selectContinent(continent) {
+      state.selectedContinent = continent;
+      renderContinentFilters();
+      renderCountryList();
+    }
+
+    function selectCountry(countryId, scrollMobile = false) {
+      state.activeCountryId = countryId;
+      state.flashcardIndex = 0;
+      state.flashcardFlipped = false;
+      state.quizIndex = 0;
+      state.quizScore = 0;
+      state.quizAnswered = null;
+      state.quizFinished = false;
+      state.aiResult = null;
+
+      if (!state.exploredCountries.includes(countryId)) {
+        state.exploredCountries.push(countryId);
+        const country = COUNTRIES_DATA.find(c => c.id === countryId);
+        addXP(15, country.name);
+      }
+
+      renderCountryList();
+      renderCountryDetail();
+
+      if (scrollMobile && window.innerWidth < 1024) {
+        document.getElementById("countryDetailSection").scrollIntoView({ behavior: "smooth" });
+      }
+    }
+
+    function pickRandomCountry() {
+      const candidates = COUNTRIES_DATA.filter(c => c.id !== state.activeCountryId);
+      const random = candidates[Math.floor(Math.random() * candidates.length)];
+      state.selectedContinent = "All";
+      state.searchQuery = "";
+      document.getElementById("globalSearchInput").value = "";
+      document.getElementById("mobileSearchInput").value = "";
+      renderContinentFilters();
+      selectCountry(random.id, true);
+      showToast(`${random.flag} ${random.name}`, "fa-plane text-sky-400");
+    }
+
+    function resetToHome() {
+      state.selectedContinent = "All";
+      state.searchQuery = "";
+      state.activeTab = "overview";
+      document.getElementById("globalSearchInput").value = "";
+      document.getElementById("mobileSearchInput").value = "";
+      renderContinentFilters();
+      renderCountryList();
+      renderCountryDetail();
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      renderCountryDetail();
+    }
+
+    /**
+     * =========================================================================
+     * 7. RENDERING FUNCTIONS (FILTERS, COUNTRY LIST, RICH PROFILE CARD)
+     * =========================================================================
+     */
+    function renderContinentFilters() {
+      const container = document.getElementById("continentFilters");
+      const contLabels = t().continents;
+      container.innerHTML = CONTINENTS.map(cont => {
+        const active = state.selectedContinent === cont;
+        return `
+          <button
+            onclick="selectContinent('${cont}')"
+            class="px-3.5 py-1.5 rounded-2xl text-xs font-semibold whitespace-nowrap transition-all ${
+              active
+                ? "bg-slate-900 text-white shadow-sm"
+                : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80"
+            }"
+          >
+            ${contLabels[cont] || cont}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderCountryList() {
+      const filtered = getFilteredCountries();
+      const container = document.getElementById("countryListContainer");
+      document.getElementById("showingCountWrapper").innerHTML = t().showingCount(filtered.length);
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl p-8 text-center border border-slate-200/80">
+            <i class="fa-solid fa-compass text-3xl text-slate-300 mb-2"></i>
+            <p class="font-semibold text-slate-700">No destinations found</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(c => {
+        const isSelected = c.id === state.activeCountryId;
+        const isExplored = state.exploredCountries.includes(c.id);
+        return `
+          <div
+            onclick="selectCountry('${c.id}', true)"
+            class="group cursor-pointer rounded-2xl p-3.5 transition-all border flex items-center justify-between gap-3 ${
+              isSelected
+                ? "bg-white border-sky-500 ring-2 ring-sky-500/20 shadow-md"
+                : "bg-white hover:bg-slate-50/90 border-slate-200/80 hover:border-slate-300 shadow-sm"
+            }"
+          >
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="text-3xl sm:text-4xl select-none shrink-0 transition-transform group-hover:scale-110">
+                ${c.flag}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <h3 class="font-display font-bold text-slate-900 text-sm sm:text-base truncate">${c.name}</h3>
+                  ${isExplored ? '<i class="fa-solid fa-circle-check text-emerald-500 text-xs"></i>' : ''}
+                </div>
+                <p class="text-xs text-slate-500 truncate">
+                  <i class="fa-solid fa-landmark text-[10px] me-1 text-slate-400"></i>${c.capital}
+                </p>
+                <span class="inline-block mt-1 text-[11px] font-medium px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 truncate max-w-full">
+                  <i class="fa-solid fa-language me-1 text-sky-600"></i>${c.language.name.split(" (")[0]}
+                </span>
+              </div>
+            </div>
+            <div class="shrink-0 text-slate-300 group-hover:text-sky-500 transition-colors">
+              <i class="fa-solid ${t().dir === 'rtl' ? 'fa-chevron-left' : 'fa-chevron-right'} text-xs"></i>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderCountryDetail() {
+      const country = COUNTRIES_DATA.find(c => c.id === state.activeCountryId) || COUNTRIES_DATA[0];
+      const container = document.getElementById("countryDetailSection");
+      const s = t();
+      const contLabel = s.continents[country.continent] || country.continent;
+
+      container.innerHTML = `
+        <!-- Hero Banner Card -->
+        <div class="bg-white rounded-3xl overflow-hidden border border-slate-200/80 shadow-sm">
+          <div class="bg-gradient-to-r ${country.themeGradient} p-6 sm:p-8 text-white relative overflow-hidden">
+            <div class="absolute -end-8 -bottom-10 text-white/10 text-[140px] pointer-events-none select-none">
+              <i class="fa-solid fa-earth-americas"></i>
+            </div>
+
+            <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-center gap-4">
+                <div class="text-5xl sm:text-6xl bg-white/15 backdrop-blur-md p-3 rounded-3xl shadow-inner select-none">
+                  ${country.flag}
+                </div>
+                <div>
+                  <div class="inline-flex items-center gap-1.5 bg-black/20 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-semibold mb-1.5">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <span>${contLabel}</span>
+                  </div>
+                  <h2 class="font-display font-extrabold text-2xl sm:text-4xl tracking-tight">${country.name}</h2>
+                  <p class="text-white/90 text-xs sm:text-sm mt-1 max-w-xl">${country.tagline}</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Key Country Facts Grid -->
+            <div class="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-5 border-t border-white/20">
+              <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3">
+                <p class="text-[11px] uppercase tracking-wider text-white/75 font-semibold">${s.facts.capital}</p>
+                <p class="font-display font-bold text-sm sm:text-base mt-0.5">${country.capital}</p>
+              </div>
+              <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3">
+                <p class="text-[11px] uppercase tracking-wider text-white/75 font-semibold">${s.facts.population}</p>
+                <p class="font-display font-bold text-sm sm:text-base mt-0.5">${country.population}</p>
+              </div>
+              <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3">
+                <p class="text-[11px] uppercase tracking-wider text-white/75 font-semibold">${s.facts.currency}</p>
+                <p class="font-display font-bold text-sm sm:text-base mt-0.5 truncate">${country.currency}</p>
+              </div>
+              <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3">
+                <p class="text-[11px] uppercase tracking-wider text-white/75 font-semibold">${s.facts.language}</p>
+                <p class="font-display font-bold text-sm sm:text-base mt-0.5 truncate">${country.language.name.split(" (")[0]}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Navigation Tabs -->
+          <div class="flex items-center gap-1 sm:gap-2 px-4 sm:px-6 pt-3 bg-slate-50/80 border-b border-slate-200/80 overflow-x-auto no-scrollbar">
+            ${renderTabButton("overview", "fa-map-location-dot", s.tabs.overview)}
+            ${renderTabButton("language", "fa-comments", s.tabs.language)}
+            ${renderTabButton("practice", "fa-brain", s.tabs.practice)}
+            ${renderTabButton("ai-translator", "fa-wand-magic-sparkles", s.tabs.aiTranslator)}
+          </div>
+
+          <!-- Active Tab Content -->
+          <div class="p-5 sm:p-7">
+            ${renderActiveTabContent(country)}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTabButton(id, icon, label) {
+      const active = state.activeTab === id;
+      return `
+        <button
+          onclick="switchTab('${id}')"
+          class="flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-bold whitespace-nowrap border-b-2 transition-all ${
+            active
+              ? "border-sky-600 text-sky-700 bg-white rounded-t-2xl shadow-xs"
+              : "border-transparent text-slate-500 hover:text-slate-800 hover:bg-white/50 rounded-t-2xl"
+          }"
+        >
+          <i class="fa-solid ${icon} ${active ? 'text-sky-600' : 'text-slate-400'}"></i>
+          <span>${label}</span>
+        </button>
+      `;
+    }
+
+    /**
+     * =========================================================================
+     * 8. TAB VIEWS: OVERVIEW, LANGUAGE PHRASEBOOK, PRACTICE & QUIZ, AI TRANSLATOR
+     * =========================================================================
+     */
+    function renderActiveTabContent(country) {
+      const s = t();
+
+      if (state.activeTab === "overview") {
+        return `
+          <div class="space-y-6">
+            <div>
+              <h3 class="font-display font-bold text-lg text-slate-900 flex items-center gap-2 mb-3">
+                <i class="fa-solid fa-camera-retro text-sky-600"></i>
+                ${s.overview.landmarksTitle}
+              </h3>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                ${country.landmarks.map((lm, idx) => `
+                  <div class="bg-slate-50 hover:bg-sky-50/50 border border-slate-200/80 rounded-2xl p-4 transition-colors">
+                    <div class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 font-display font-bold text-sm flex items-center justify-center mb-3">
+                      0${idx + 1}
+                    </div>
+                    <h4 class="font-display font-bold text-slate-900 text-sm mb-1.5">${lm.name}</h4>
+                    <p class="text-xs text-slate-600 leading-relaxed">${lm.desc}</p>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="bg-amber-50/70 border border-amber-200/70 rounded-2xl p-5">
+              <h3 class="font-display font-bold text-base text-amber-950 flex items-center gap-2 mb-3">
+                <i class="fa-solid fa-sparkles text-amber-500"></i>
+                ${s.overview.cultureTitle}
+              </h3>
+              <ul class="space-y-2.5">
+                ${country.culturalHighlights.map(item => `
+                  <li class="flex items-start gap-2.5 text-xs sm:text-sm text-amber-900/90">
+                    <i class="fa-solid fa-circle-check text-amber-500 mt-1 shrink-0"></i>
+                    <span>${item}</span>
+                  </li>
+                `).join("")}
+              </ul>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-gradient-to-r from-sky-50 to-indigo-50 border border-sky-200/70 rounded-2xl p-4">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-sky-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                  <i class="fa-solid fa-volume-high text-lg"></i>
+                </div>
+                <div>
+                  <h4 class="font-display font-bold text-slate-900 text-sm">${s.overview.ctaTitle(country.language.name.split(" (")[0])}</h4>
+                  <p class="text-xs text-slate-600">${s.overview.ctaDesc}</p>
+                </div>
+              </div>
+              <button
+                onclick="switchTab('language')"
+                class="w-full sm:w-auto px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs sm:text-sm rounded-2xl shadow-sm transition-all whitespace-nowrap"
+              >
+                ${s.overview.ctaBtn} <i class="fa-solid ${s.dir === 'rtl' ? 'fa-arrow-left' : 'fa-arrow-right'} ms-1.5"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.activeTab === "language") {
+        const lang = country.language;
+        return `
+          <div class="space-y-6">
+            <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-lg bg-sky-100 text-sky-800">${s.languageTab.badge}</span>
+                  <span class="text-xs font-medium text-slate-500"><i class="fa-solid fa-pen-nib me-1"></i>${s.languageTab.script}: <strong class="text-slate-700">${lang.script}</strong></span>
+                </div>
+                <h3 class="font-display font-extrabold text-xl text-slate-900">${lang.name}</h3>
+                <p class="text-xs text-slate-600"><i class="fa-solid fa-lightbulb text-amber-500 me-1.5"></i>${lang.funFact}</p>
+              </div>
+              <button
+                onclick="speakPhrase('${lang.phrases[0].tts.replace(/'/g, "\\'")}', '${lang.speechLang}', '${lang.fallbackSpeechLang}', this)"
+                class="relative shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white hover:bg-sky-50 text-sky-700 border border-sky-200 font-bold text-xs rounded-2xl shadow-xs transition-all"
+              >
+                <i class="fa-solid fa-volume-high"></i>
+                <span>${s.languageTab.hearGreeting}</span>
+              </button>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <h4 class="font-display font-bold text-base text-slate-900">${s.languageTab.phrasesTitle}</h4>
+                <span class="text-xs text-slate-500">${s.languageTab.listenHint}</span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                ${lang.phrases.map((p, idx) => {
+                  const isLearned = state.learnedPhrases.includes(`${country.id}_${idx}`);
+                  return `
+                    <div class="bg-white ${isLearned ? 'border-emerald-300 bg-emerald-50/20' : 'border-slate-200/90 hover:border-sky-300'} border rounded-2xl p-4 shadow-2xs transition-all flex items-center justify-between gap-3">
+                      <div class="min-w-0 flex-1">
+                        <p class="text-xs font-semibold text-slate-500 mb-0.5">${getLocalizedPhraseMeaning(p, idx)}</p>
+                        <p class="font-display font-extrabold text-lg text-slate-900 break-words" dir="auto">${p.local}</p>
+                        <p class="text-xs font-medium text-sky-700 mt-0.5 italic" dir="ltr">/${p.phonetic}/</p>
+                        <button
+                          onclick="toggleLearnedPhrase('${country.id}', ${idx})"
+                          class="mt-2 inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full transition-colors ${
+                            isLearned
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700'
+                          }"
+                        >
+                          <i class="fa-solid ${isLearned ? 'fa-circle-check' : 'fa-check'}"></i>
+                          <span>${isLearned ? s.languageTab.learnedBadge : s.languageTab.markLearned}</span>
+                        </button>
+                      </div>
+                      <button
+                        onclick="speakPhrase('${p.tts.replace(/'/g, "\\'")}', '${lang.speechLang}', '${lang.fallbackSpeechLang}', this)"
+                        class="relative shrink-0 w-11 h-11 rounded-2xl bg-sky-50 hover:bg-sky-600 text-sky-600 hover:text-white flex items-center justify-center transition-all shadow-2xs"
+                      >
+                        <i class="fa-solid fa-volume-high text-base"></i>
+                      </button>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.activeTab === "practice") {
+        const phrases = country.language.phrases;
+        const cardIdx = state.flashcardIndex % phrases.length;
+        const currentCard = phrases[cardIdx];
+        const questions = country.quiz;
+        const currentQ = questions[state.quizIndex];
+
+        return `
+          <div class="space-y-8">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-display font-bold text-lg text-slate-900 flex items-center gap-2">
+                  <i class="fa-solid fa-layer-group text-indigo-600"></i>
+                  ${s.practiceTab.flashcardsTitle}
+                </h3>
+                <span class="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
+                  ${s.practiceTab.cardOf(cardIdx + 1, phrases.length)}
+                </span>
+              </div>
+
+              <div class="perspective-1000 max-w-lg mx-auto">
+                <div
+                  onclick="flipFlashcard()"
+                  class="cursor-pointer relative h-52 w-full rounded-3xl shadow-md transform-style-3d ${state.flashcardFlipped ? 'rotate-y-180' : ''}"
+                >
+                  <div class="absolute inset-0 backface-hidden bg-gradient-to-br from-indigo-600 to-sky-600 text-white rounded-3xl p-6 flex flex-col items-center justify-center text-center">
+                    <span class="text-[11px] uppercase tracking-widest font-bold bg-white/20 px-3 py-1 rounded-full mb-3">${s.practiceTab.promptBadge}</span>
+                    <p class="font-display font-extrabold text-xl sm:text-2xl">${getLocalizedPhraseMeaning(currentCard, cardIdx)}</p>
+                    <p class="text-xs text-white/85 mt-4"><i class="fa-solid fa-rotate me-1"></i> ${s.practiceTab.tapReveal(country.language.name.split(" (")[0])}</p>
+                  </div>
+
+                  <div class="absolute inset-0 backface-hidden rotate-y-180 bg-white border-2 border-indigo-500 rounded-3xl p-6 flex flex-col items-center justify-center text-center">
+                    <span class="text-[11px] uppercase tracking-widest font-bold bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full mb-2">${country.language.name.split(" (")[0]}</span>
+                    <p class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900" dir="auto">${currentCard.local}</p>
+                    <p class="text-sm font-semibold text-sky-600 italic mt-1" dir="ltr">/${currentCard.phonetic}/</p>
+                    <button
+                      onclick="event.stopPropagation(); speakPhrase('${currentCard.tts.replace(/'/g, "\\'")}', '${country.language.speechLang}', '${country.language.fallbackSpeechLang}', this)"
+                      class="relative mt-3 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition-colors"
+                    >
+                      <i class="fa-solid fa-volume-high"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-center gap-3 mt-4">
+                <button onclick="prevFlashcard()" class="px-4 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition-colors">
+                  ${s.practiceTab.prev}
+                </button>
+                <button onclick="flipFlashcard()" class="px-5 py-2 rounded-2xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs transition-colors">
+                  <i class="fa-solid fa-rotate me-1"></i> ${s.practiceTab.flip}
+                </button>
+                <button onclick="nextFlashcard()" class="px-4 py-2 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition-colors">
+                  ${s.practiceTab.next}
+                </button>
+              </div>
+            </div>
+
+            <hr class="border-slate-200/80" />
+
+            <div class="bg-slate-50 border border-slate-200/90 rounded-3xl p-5 sm:p-6">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="font-display font-bold text-lg text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-award text-amber-500"></i>
+                    ${s.practiceTab.quizTitle(country.name)}
+                  </h3>
+                  <p class="text-xs text-slate-500">${s.practiceTab.quizDesc}</p>
+                </div>
+                <span class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-900">
+                  ${s.practiceTab.score(state.quizScore, questions.length)}
+                </span>
+              </div>
+
+              ${state.quizFinished ? `
+                <div class="bg-white rounded-2xl p-6 text-center border border-slate-200">
+                  <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-3 text-2xl">
+                    <i class="fa-solid fa-trophy"></i>
+                  </div>
+                  <h4 class="font-display font-extrabold text-xl text-slate-900">${s.practiceTab.quizComplete}</h4>
+                  <p class="text-sm text-slate-600 mt-1">${s.practiceTab.quizResult(state.quizScore, questions.length, country.name)}</p>
+                  <button
+                    onclick="restartQuiz()"
+                    class="mt-4 px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs rounded-2xl shadow-xs transition-all"
+                  >
+                    <i class="fa-solid fa-rotate-right me-1.5"></i> ${s.practiceTab.playAgain}
+                  </button>
+                </div>
+              ` : `
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 space-y-4">
+                  <p class="text-xs font-bold uppercase tracking-wider text-sky-600">${s.practiceTab.questionOf(state.quizIndex + 1, questions.length)}</p>
+                  <h4 class="font-display font-bold text-base sm:text-lg text-slate-900">${currentQ.q}</h4>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    ${currentQ.options.map((opt, idx) => {
+                      let btnStyle = "bg-slate-50 hover:bg-sky-50 border-slate-200 text-slate-800";
+                      if (state.quizAnswered !== null) {
+                        if (idx === currentQ.answer) {
+                          btnStyle = "bg-emerald-50 border-emerald-500 text-emerald-900 font-bold";
+                        } else if (idx === state.quizAnswered) {
+                          btnStyle = "bg-rose-50 border-rose-500 text-rose-900";
+                        } else {
+                          btnStyle = "bg-slate-50 border-slate-200 opacity-60";
+                        }
+                      }
+                      return `
+                        <button
+                          onclick="answerQuiz(${idx})"
+                          ${state.quizAnswered !== null ? "disabled" : ""}
+                          class="text-start p-3.5 rounded-2xl border text-xs sm:text-sm font-medium transition-all flex items-center justify-between ${btnStyle}"
+                        >
+                          <span>${opt}</span>
+                          ${state.quizAnswered !== null && idx === currentQ.answer ? '<i class="fa-solid fa-circle-check text-emerald-600"></i>' : ''}
+                          ${state.quizAnswered === idx && idx !== currentQ.answer ? '<i class="fa-solid fa-circle-xmark text-rose-600"></i>' : ''}
+                        </button>
+                      `;
+                    }).join("")}
+                  </div>
+                  ${state.quizAnswered !== null ? `
+                    <div class="flex justify-end pt-2">
+                      <button
+                        onclick="nextQuizQuestion()"
+                        class="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-2xl transition-all"
+                      >
+                        ${state.quizIndex + 1 < questions.length ? s.practiceTab.nextQuestion : s.practiceTab.finishQuiz}
+                      </button>
+                    </div>
+                  ` : ""}
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.activeTab === "ai-translator") {
+        return `
+          <div class="space-y-5">
+            <div class="bg-gradient-to-r from-indigo-600 via-purple-600 to-sky-600 rounded-2xl p-5 text-white">
+              <div class="flex items-center gap-2.5 mb-1">
+                <i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i>
+                <h3 class="font-display font-bold text-lg">${s.aiTab.title}</h3>
+              </div>
+              <p class="text-xs sm:text-sm text-white/90">
+                ${s.aiTab.desc(country.language.name)}
+              </p>
+            </div>
+
+            <div class="space-y-3">
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <input
+                  type="text"
+                  id="aiPhraseInput"
+                  value="${state.aiInput.replace(/"/g, '&quot;')}"
+                  oninput="state.aiInput = this.value"
+                  onkeydown="if(event.key === 'Enter') translateWithAI()"
+                  placeholder="${s.aiTab.placeholder}"
+                  class="flex-1 px-4 py-3 rounded-2xl border border-slate-300 focus:border-indigo-500 outline-none text-sm bg-white shadow-2xs"
+                />
+                <button
+                  onclick="translateWithAI()"
+                  ${state.aiLoading ? "disabled" : ""}
+                  class="px-5 py-3 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-bold text-sm rounded-2xl shadow-sm transition-all flex items-center justify-center gap-2 whitespace-nowrap"
+                >
+                  ${state.aiLoading
+                    ? `<i class="fa-solid fa-spinner fa-spin"></i><span>${s.aiTab.translating}</span>`
+                    : `<i class="fa-solid fa-language"></i><span>${s.aiTab.translateBtn}</span>`}
+                </button>
+              </div>
+
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[11px] font-semibold text-slate-400">${s.aiTab.tryAsking}</span>
+                ${s.aiTab.samples.map(sample => `
+                  <button
+                    onclick="useSamplePrompt('${sample.replace(/'/g, "\\'")}')"
+                    class="text-[11px] bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 px-3 py-1 rounded-full transition-colors"
+                  >
+                    "${sample}"
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+
+            ${state.aiResult ? `
+              <div class="bg-white border-2 border-indigo-100 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+                <div class="flex items-start justify-between gap-4">
+                  <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">
+                      ${s.aiTab.localTranslation} (${country.name})
+                    </span>
+                    <p class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-2" dir="auto">
+                      ${state.aiResult.translation}
+                    </p>
+                    <p class="text-sm font-semibold text-sky-600 italic mt-1" dir="ltr">
+                      /${state.aiResult.phonetic}/
+                    </p>
+                  </div>
+                  <button
+                    onclick="speakPhrase('${state.aiResult.translation.replace(/'/g, "\\'")}', '${country.language.speechLang}', '${country.language.fallbackSpeechLang}', this)"
+                    class="relative shrink-0 w-12 h-12 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center shadow-md transition-all"
+                  >
+                    <i class="fa-solid fa-volume-high text-lg"></i>
+                  </button>
+                </div>
+
+                <div class="bg-amber-50/80 border border-amber-200/80 rounded-2xl p-4">
+                  <p class="text-xs font-bold text-amber-900 mb-1">
+                    <i class="fa-solid fa-lightbulb text-amber-500 me-1.5"></i>${s.aiTab.culturalTip}
+                  </p>
+                  <p class="text-xs sm:text-sm text-amber-950/90 leading-relaxed">
+                    ${state.aiResult.culturalTip}
+                  </p>
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 9. FLASHCARDS & QUIZ HANDLERS
+     * =========================================================================
+     */
+    function flipFlashcard() {
+      state.flashcardFlipped = !state.flashcardFlipped;
+      renderCountryDetail();
+    }
+
+    function nextFlashcard() {
+      state.flashcardIndex += 1;
+      state.flashcardFlipped = false;
+      renderCountryDetail();
+    }
+
+    function prevFlashcard() {
+      const country = COUNTRIES_DATA.find(c => c.id === state.activeCountryId);
+      const len = country.language.phrases.length;
+      state.flashcardIndex = (state.flashcardIndex - 1 + len) % len;
+      state.flashcardFlipped = false;
+      renderCountryDetail();
+    }
+
+    function answerQuiz(optionIdx) {
+      if (state.quizAnswered !== null) return;
+      const country = COUNTRIES_DATA.find(c => c.id === state.activeCountryId);
+      const currentQ = country.quiz[state.quizIndex];
+      state.quizAnswered = optionIdx;
+      if (optionIdx === currentQ.answer) {
+        state.quizScore += 1;
+      }
+      renderCountryDetail();
+    }
+
+    function nextQuizQuestion() {
+      const country = COUNTRIES_DATA.find(c => c.id === state.activeCountryId);
+      if (state.quizIndex + 1 < country.quiz.length) {
+        state.quizIndex += 1;
+        state.quizAnswered = null;
+      } else {
+        state.quizFinished = true;
+        if (!state.completedQuizzes.includes(country.id)) {
+          state.completedQuizzes.push(country.id);
+          addXP(30, country.name);
+        } else {
+          addXP(10, country.name);
+        }
+      }
+      renderCountryDetail();
+    }
+
+    function restartQuiz() {
+      state.quizIndex = 0;
+      state.quizScore = 0;
+      state.quizAnswered = null;
+      state.quizFinished = false;
+      renderCountryDetail();
+    }
+
+    /**
+     * =========================================================================
+     * 10. GEMINI API INTEGRATION (LOCALIZED TO USER'S CHOSEN APP LANGUAGE)
+     * =========================================================================
+     */
+    function useSamplePrompt(text) {
+      state.aiInput = text;
+      renderCountryDetail();
+      translateWithAI();
+    }
+
+    async function translateWithAI() {
+      const query = state.aiInput.trim();
+      if (!query) return;
+
+      const country = COUNTRIES_DATA.find(c => c.id === state.activeCountryId);
+      const userLangName = document.getElementById("appLanguageSelect").selectedOptions[0].text;
+      state.aiLoading = true;
+      renderCountryDetail();
+
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const systemPrompt = `You are a friendly local cultural and language guide from ${country.name}.
+The user is speaking in ${userLangName}. Translate their phrase into natural, everyday ${country.language.name} as spoken in ${country.name}.
+Return ONLY a valid JSON object with:
+- translation: The phrase in ${country.language.name} (local script).
+- phonetic: Easy-to-read phonetic pronunciation guide.
+- culturalTip: A concise, warm 1-2 sentence tip written in ${userLangName} explaining etiquette or local usage in ${country.name}.`;
+
+      const payload = {
+        contents: [{ parts: [{ text: `Translate to ${country.language.name} (${country.name}): "${query}"` }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              translation: { type: "STRING" },
+              phonetic: { type: "STRING" },
+              culturalTip: { type: "STRING" }
+            },
+            required: ["translation", "phonetic", "culturalTip"]
+          }
+        }
+      };
+
+      let attempt = 0;
+      while (attempt <= 2) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+          const data = await response.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawText) throw new Error("Empty response");
+
+          state.aiResult = JSON.parse(rawText);
+          state.aiLoading = false;
+          addXP(10, country.name);
+          renderCountryDetail();
+          return;
+        } catch (err) {
+          attempt++;
+          if (attempt > 2) {
+            state.aiLoading = false;
+            state.aiResult = {
+              translation: country.language.phrases[0].local,
+              phonetic: country.language.phrases[0].phonetic,
+              culturalTip: `Offline Chrome Mode: Connect to the internet to translate custom phrases live, or use the 8 built-in ${country.language.name} phrases with audio!`
+            };
+            renderCountryDetail();
+            return;
+          }
+          await new Promise(res => setTimeout(res, Math.pow(2, attempt) * 500));
+        }
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 11. EXPLORER BADGES MODAL
+     * =========================================================================
+     */
+    function openBadgesModal() {
+      const modal = document.getElementById("badgesModal");
+      const s = t();
+      document.getElementById("modalTitle").textContent = s.modal.title;
+      document.getElementById("modalSubtitle").textContent = s.modal.subtitle;
+      document.getElementById("modalTotalXpLabel").textContent = s.modal.totalXp;
+      document.getElementById("modalExploredLabel").textContent = s.modal.explored;
+      document.getElementById("modalBadgesHeading").textContent = s.modal.badges;
+      document.getElementById("modalXpTotal").textContent = `${state.xp} XP`;
+      document.getElementById("modalCountriesCount").textContent = `${state.exploredCountries.length} / ${COUNTRIES_DATA.length}`;
+
+      const grid = document.getElementById("badgesGrid");
+      grid.innerHTML = BADGES_CATALOG.map(b => {
+        const unlocked = b.req();
+        return `
+          <div class="p-3.5 rounded-2xl border ${unlocked ? 'bg-amber-50/70 border-amber-300' : 'bg-slate-50 border-slate-200 opacity-60'}">
+            <div class="w-9 h-9 rounded-xl ${unlocked ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-400'} flex items-center justify-center mb-2">
+              <i class="fa-solid ${b.icon}"></i>
+            </div>
+            <h5 class="font-display font-bold text-xs text-slate-900">${b.title}</h5>
+            <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">${b.desc}</p>
+          </div>
+        `;
+      }).join("");
+
+      modal.classList.remove("hidden");
+    }
+
+    function closeBadgesModal() {
+      document.getElementById("badgesModal").classList.add("hidden");
+    }
+
+    /**
+     * =========================================================================
+     * 12. INITIALIZATION & EVENT LISTENERS
+     * =========================================================================
+     */
+    function handleSearchInput(e) {
+      state.searchQuery = e.target.value;
+      document.getElementById("globalSearchInput").value = state.searchQuery;
+      document.getElementById("mobileSearchInput").value = state.searchQuery;
+      renderCountryList();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("globalSearchInput").addEventListener("input", handleSearchInput);
+      document.getElementById("mobileSearchInput").addEventListener("input", handleSearchInput);
+
+      document.getElementById("badgesModal").addEventListener("click", (e) => {
+        if (e.target.id === "badgesModal") closeBadgesModal();
+      });
+
+      // Apply saved app language & direction (RTL for Arabic)
+      const s = t();
+      document.documentElement.lang = state.appLang;
+      document.documentElement.dir = s.dir;
+      applyStaticUITranslations();
+
+      updateHeaderStats();
+      renderContinentFilters();
+      renderCountryList();
+      renderCountryDetail();
+    });
+  </script>
+</body>
+</html>
